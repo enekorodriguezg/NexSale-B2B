@@ -48,7 +48,7 @@ def check_vat(country_code: str, vat_number: str) -> VatCheckResult:
         raise HTTPException(
             status_code = status.HTTP_503_SERVICE_UNAVAILABLE,
             detail = "The VAT validation service is not available right now"
-        )
+        ) from e
 
 
     return VatCheckResult(

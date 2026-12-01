@@ -16,4 +16,4 @@ router = APIRouter(prefix = "/vat", tags = ["VAT"])
 def check_vat(country_code: str = Path(pattern = r"^[A-Za-z]{2}$"),
     vat_number: str = Path(pattern = r"^[A-Za-z0-9]{2,14}$"),
     current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.COMMERCIAL]))):
-    return vat_service.check_vat(country_code = country_code, vat_number = vat_number)
+    return vat_service.check_vat(country_code = country_code.upper(), vat_number = vat_number)
