@@ -1,18 +1,21 @@
 from functools import lru_cache
+import time
 
 from zeep import Client
 from fastapi import HTTPException, status
 from requests.exceptions import RequestException
 from zeep.exceptions import Fault, TransportError
 from zeep.transports import Transport
+from concurrent.futures import ThreadPoolExecutor
 
-from server.schemas.vat_schema import VatCheckResult
+from server.schemas.vat_schema import VatCheckResult, VatBatchItem, VatBatchResult
 
 ### --------------------------------------------------###
 
 VIES_WSDL_URL = "https://ec.europa.eu/taxation_customs/vies/checkVatService.wsdl"
 CONNECTION_TIMEOUT_SECONDS = 5
 OPERATION_TIMEOUT_SECONDS = 5
+MAX_WORKERS = 5
 
 ### --------------------------------------------------###
 
@@ -60,4 +63,28 @@ def check_vat(country_code: str, vat_number: str) -> VatCheckResult:
         request_date = response.requestDate
     )
 
+def _check_one(vat: str) -> VatBatchItem:
+    try:
+        result = check_vat(country_code = vat[:2], vat_number = vat[2:])
+        return VatBatchItem(vat = vat, result = result)
 
+    except HTTPException as e:
+        return VatBatchItem(vat = vat, error = e.detail)
+
+
+def check_vat_batch(vat_numbers: list[str], parallel: bool) -> VatBatchResult:
+    start = time.perf_counter()
+
+    if parallel:
+        with ThreadPoolExecutor(max_workers = MAX_WORKERS) as executor:
+            items = list(executor.map(_check_one, vat_numbers))
+    else:
+        items = [_check_one(vat) for vat in vat_numbers]
+
+    elapsed = time.perf_counter() - start
+    return VatBatchResult(
+        mode = "parallel" if parallel else "sequential",
+        workers = MAX_WORKERS if parallel else 1,
+        elapsed_seconds = round(elapsed, 3),
+        results = items
+    )
