@@ -29,7 +29,7 @@ def _get_text(carrier: ET.Element, tag: str) -> str:
     if text is None:
         raise HTTPException(
             status_code = status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail = f"Carriers file is corrupted: <{tag}> is missing is carrier {carrier.get("code")}"
+            detail = f"Carriers file is corrupted: <{tag}> is missing is carrier {carrier.get('code')}"
         )
     return text
 
