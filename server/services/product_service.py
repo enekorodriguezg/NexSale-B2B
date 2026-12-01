@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from fastapi import HTTPException, status
@@ -6,7 +8,9 @@ from server.models import Product
 from server.schemas.product_schema import ProductCreate, ProductUpdate
 from server.schemas.exchange_schema import ProductPrices, ConvertedPrice
 from server.core.app_settings import app_settings
-from server.services import exchange_service
+from server.services import exchange_service, stock_movement_service
+from server.schemas.stock_movement_schema import StockMovement
+from server.constants import StockMovementType
 
 ### --------------------------------------------------###
 
@@ -146,12 +150,17 @@ def update_product(product_id: int, product_in: ProductUpdate, db: Session) -> P
                     status_code = status.HTTP_400_BAD_REQUEST,
                     detail = f"Product with sku {changes['sku']} already exists"
                 )
-
+        old_stock = product.stock
         for field, value in changes.items():
             setattr(product, field, value)
 
         db.commit()
         db.refresh(product)
+        if product.stock != old_stock:
+            stock_movement_service.append_movements([StockMovement(
+                timestamp = datetime.now(), product_id = product.id, change = product.stock - old_stock,
+                stock_after = product.stock, movement_type = StockMovementType.MANUAL_ADJUSTMENT
+            )])
         return product
 
     except HTTPException:
@@ -223,4 +232,12 @@ def get_product_prices(product_id: int, currencies: str, db: Session) -> Product
         rates_date = rates_date,
         prices = prices
     )
+
+def get_stock_movements(product_id: int, db: Session) -> list[StockMovement]:
+    if not get_product_by_id(product_id = product_id, db = db):
+        raise HTTPException(
+            status_code = status.HTTP_404_NOT_FOUND,
+            detail = f"Product with ID {product_id} not found"
+        )
+    return stock_movement_service.read_movements(product_id = product_id)
     

@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
@@ -6,6 +8,9 @@ from typing import Sequence
 from server.schemas.order_schema import OrderCreate, OrderUpdate
 from server.models import Order, Product, User, OrderItem
 from server.constants import UserRole, OrderStatus
+from server.schemas.stock_movement_schema import StockMovement
+from server.constants import StockMovementType
+from server.services import stock_movement_service
 
 ### --------------------------------------------------###
 
@@ -19,6 +24,7 @@ def create_order(db: Session, order_data: OrderCreate, user_id: int) -> Order:
 
     try:
         db_items: list[OrderItem] = []
+        movements: list[StockMovement] = []
 
         sorted_items = sorted(order_data.items, key=lambda x: x.product_id) #For safer locking during coocurring transactions
 
@@ -44,6 +50,11 @@ def create_order(db: Session, order_data: OrderCreate, user_id: int) -> Order:
             #Update stock
             product.reduce_stock(item.quantity)
 
+            movements.append(StockMovement(
+                timestamp = datetime.now(), product_id = product.id, change = -item.quantity,
+                stock_after = product.stock, movement_type = StockMovementType.ORDER_CREATED
+            ))
+
             #Item creation in memory
             order_item = OrderItem(
                 product_id = product.id,
@@ -65,6 +76,10 @@ def create_order(db: Session, order_data: OrderCreate, user_id: int) -> Order:
         db.add(new_order)
         db.commit()
         db.refresh(new_order)
+
+        for movement in movements:
+            movement.order_id = new_order.id
+            stock_movement_service.append_movements(movements)
 
         return new_order
 
@@ -121,14 +136,21 @@ def delete_order(order_id: int, db: Session) -> None:
                 detail = f"Order with ID {order_id} not found"
             )
 
+        movements: list[StockMovement] = []
+
         if order.status not in (OrderStatus.CANCELLED, OrderStatus.COMPLETED):
             for item in sorted(order.items, key = lambda x: x.product_id):
                 stmt = select(Product).where(Product.id == item.product_id).with_for_update()
                 product = db.execute(stmt).scalar_one()
                 product.increase_stock(item.quantity)
+                movements.append(StockMovement(
+                    timestamp = datetime.now(), product_id = product.id, change = item.quantity,
+                    stock_after = product.stock, movement_type = StockMovementType.ORDER_DELETED, order_id = order.id
+                ))
             
         db.delete(order)
         db.commit()
+        stock_movement_service.append_movements(movements)
 
     except HTTPException:
         db.rollback()
@@ -154,6 +176,8 @@ def update_order(order_id: int, order_in: OrderUpdate, db: Session, current_user
                 status_code = status.HTTP_403_FORBIDDEN,
                 detail = "You can only modify your own orders"
             )
+        
+        movements: list[StockMovement] = []
 
         if order.status in (OrderStatus.CANCELLED, OrderStatus.COMPLETED):
             raise HTTPException(
@@ -173,11 +197,16 @@ def update_order(order_id: int, order_in: OrderUpdate, db: Session, current_user
                     stmt = select(Product).where(Product.id == item.product_id).with_for_update()
                     product = db.execute(stmt).scalar_one()
                     product.increase_stock(item.quantity)
+                    movements.append(StockMovement(
+                        timestamp = datetime.now(), product_id = product.id, change = item.quantity,
+                        stock_after = product.stock, movement_type = StockMovementType.ORDER_CANCELLED, order_id = order.id
+                    ))                  
 
             order.status = order_in.status.value
 
         db.commit()
         db.refresh(order)
+        stock_movement_service.append_movements(movements)
         return order
 
     except HTTPException:

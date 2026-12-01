@@ -8,6 +8,7 @@ from server.schemas.product_schema import ProductCreate, ProductResponse, Produc
 from server.api.deps import RoleChecker
 from server.constants import UserRole
 from server.schemas.exchange_schema import ProductPrices
+from server.schemas.stock_movement_schema import StockMovement
 
 ### --------------------------------------------------###
 
@@ -47,5 +48,9 @@ def get_product_image(product_id: int, db: Session = Depends(get_db), current_us
 @router.get("/{product_id}/prices", response_model = ProductPrices, status_code = status.HTTP_200_OK)
 def get_product_prices(product_id: int, currencies: str, db: Session = Depends(get_db), current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.WAREHOUSE, UserRole.COMMERCIAL]))):
     return product_service.get_product_prices(product_id = product_id, currencies = currencies, db = db)
+
+@router.get("/{product_id}/movements", response_model = list[StockMovement], status_code = status.HTTP_200_OK)
+def get_stock_movements(product_id: int, db: Session = Depends(get_db), current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.WAREHOUSE]))):
+    return product_service.get_stock_movements(product_id = product_id, db = db)
 
     
