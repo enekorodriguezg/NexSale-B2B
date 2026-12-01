@@ -40,6 +40,27 @@ services:
       - ./keys:/code/keys
       - ./data:/code/data
       - ./backups:/code/backups
+  
+  nexsale_tcp:
+    build: .
+    container_name: nexsale_tcp
+    restart: always
+    command: ["python", "scripts/stock_tcp_server.py"]
+    env_file:
+      - .env
+    environment:
+      - MYSQL_HOST=db
+      - MYSQL_PORT=3306
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:9000:9000"
+    networks:
+      - nexsale_net
+    volumes:
+      - ./data:/code/data
+
 
   apache:
     build: ./apache
