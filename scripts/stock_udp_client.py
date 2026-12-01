@@ -38,7 +38,7 @@ def ask_stock(sku: str) -> int:
         else:
             raise RuntimeError(f"The server did not answer after {ATTEMPTS} attempts")
 
-    status, _, value = data.decode("utf-8")
+    status, _, value = data.decode("utf-8").partition(" ")
     if status != "OK":
         raise RuntimeError(value)
 

@@ -63,8 +63,8 @@ services:
 
   nexsale_udp:
     build: .
-    container_name: nexsale_udo
-    restarts: always
+    container_name: nexsale_udp
+    restart: always
     command: ["python", "scripts/stock_udp_server.py"]
     env_file:
       - .env
@@ -73,7 +73,7 @@ services:
       - MYSQL_PORT=3306
     depends_on:
       db:
-        condition: service_healthi
+        condition: service_health
     ports:
       - "127.0.0.1:9001:9001/udp"
     networks:
