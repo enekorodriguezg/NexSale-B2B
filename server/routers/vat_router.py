@@ -1,0 +1,19 @@
+from fastapi import APIRouter, status, Depends, Path
+
+from server.schemas.vat_schema import VatCheckResult
+from server.models import User
+from server.api.deps import RoleChecker
+from server.constants import UserRole
+from server.services import vat_service
+
+### --------------------------------------------------###
+
+router = APIRouter(prefix = "/vat", tags = ["VAT"])
+
+### --------------------------------------------------###
+
+@router.get("/{country_code}/{vat_number}", response_model = VatCheckResult, status_code = status.HTTP_200_OK)
+def check_vat(country_code: str = Path(pattern = r"^[A-Za-z]{2}$"),
+    vat_number: str = Path(pattern = r"^[A-Za-z0-9]{2,14}$"),
+    current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.COMMERCIAL]))):
+    return vat_service.check_vat(country_code = country_code, vat_number = vat_number)
