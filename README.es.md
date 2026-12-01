@@ -38,7 +38,11 @@ Desarrollado para la asignatura *Advanced Programming Techniques* (Técnicas Ava
   - El identificador fiscal del cliente se guarda **cifrado con AES-256-GCM**, de forma transparente, mediante un tipo de columna propio de SQLAlchemy.
   - **Buzón seguro con RSA-2048 (OAEP)**: la API publica su clave pública para que los clientes envíen datos cifrados que solo el servidor puede leer.
   - **Firma digital** (RSA-PSS): las facturas se firman con la clave privada del servidor, y cualquier usuario con sesión puede verificar su autoría e integridad.
-- **Portal web**: frontend HTML ligero servido por Apache.
+- **Comprobación de NIF-IVA europeo**: cliente SOAP del servicio VIES de la Comisión Europea. Un endpoint por lotes comprueba varios números en paralelo con un thread pool e informa del tiempo frente a una ejecución secuencial.
+- **Registro de movimientos de stock** en un fichero binario propio (`data/stock_movements.bin`): una cabecera con identificador de formato (`NXSM`) y versión, seguida de registros de tamaño fijo, escritos tras cada cambio de stock.
+- **Terminal de almacén por TCP y UDP**: programas servidor y cliente separados para consultar el stock de un producto; por TCP el cliente también puede descargar el registro binario de stock como stream.
+- **Cliente REST de terminal** (`scripts/rest_client.py`) que lista productos y pedidos y crea pedidos a través de Apache.
+- **Portal web**: frontend HTML/CSS/JavaScript servido por Apache, en inglés, croata y español. *El frontend se ha generado con ayuda de IA.*
 - **Documentación interactiva de la API** generada por FastAPI en `/docs` y `/redoc`.
 
 ## Tecnologías
@@ -51,6 +55,7 @@ Desarrollado para la asignatura *Advanced Programming Techniques* (Técnicas Ava
 | Informes | fpdf2 (PDF), RTF |
 | Configuración y archivos | python-dotenv (`.env`), `configparser` (INI), `json`, `xml.etree.ElementTree` |
 | Procesos y cliente HTTP | `subprocess`, `tarfile`, httpx |
+| SOAP, hilos, sockets | zeep, `concurrent.futures`, `struct`, `socketserver` |
 | Infraestructura | Docker, Docker Compose, Apache httpd 2.4 (proxy inverso) |
 
 ## Arquitectura
@@ -83,7 +88,7 @@ server/
     └── app_settings.py  Ajustes en INI
 frontend/            Portal web estático
 apache/              Imagen y virtual host del proxy inverso
-scripts/             Carga inicial, generación de claves RSA y cliente de demostración
+scripts/             Carga inicial, claves RSA, proceso de copia, servidores y clientes TCP/UDP, cliente REST
 config/              Archivo de ajustes (se genera al arrancar, no se versiona)
 data/                suppliers.json y carriers.xml (se generan, no se versionan)
 backups/             Copias de seguridad (se generan, no se versionan)
@@ -151,6 +156,19 @@ Al arrancar, la API crea las tablas, genera `config/settings.ini` con los valore
 docker compose exec -e NEXSALE_URL=http://apache nexsale_api python scripts/send_secure_message.py "HR1210010051863000160"
 ```
 
+### Clientes de terminal
+
+```bash
+# Cliente REST, a través de Apache (usuario: NEXSALE_USER / NEXSALE_PASSWORD, por defecto user_com)
+docker compose exec -e NEXSALE_URL=http://apache nexsale_api python scripts/rest_client.py products
+docker compose exec -e NEXSALE_URL=http://apache nexsale_api python scripts/rest_client.py order 81793146560 "Cliente d.o.o." 1:2
+
+# Terminal de almacén (solo necesita la librería estándar de Python; se ejecutan desde el equipo)
+python scripts/stock_tcp_client.py stock LAP-001
+python scripts/stock_tcp_client.py log copia_movimientos.bin
+python scripts/stock_udp_client.py LAP-001
+```
+
 ## Resumen de la API
 
 | Método | Endpoint | Roles |
@@ -164,6 +182,7 @@ docker compose exec -e NEXSALE_URL=http://apache nexsale_api python scripts/send
 | `PUT` / `DELETE` | `/products/{id}` | admin, warehouse |
 | `PUT` / `GET` | `/products/{id}/image` | admin, warehouse / todos |
 | `GET` | `/products/{id}/prices?currencies=USD,GBP` | todos |
+| `GET` | `/products/{id}/movements` | admin, warehouse |
 | `GET` | `/orders?order_by=&sort_order=&customer=` | todos (los comerciales solo ven los suyos) |
 | `POST` | `/orders` | admin, commercial |
 | `PUT` | `/orders/{id}` | admin, commercial (sus pedidos) |
@@ -179,6 +198,8 @@ docker compose exec -e NEXSALE_URL=http://apache nexsale_api python scripts/send
 | `POST` | `/security/decrypt` | admin |
 | `POST` | `/security/verify` (multipart: `file`, `signature`) | cualquier usuario autenticado |
 | `POST` | `/backups` | admin |
+| `GET` | `/vat/{país}/{número}` | admin, commercial |
+| `POST` | `/vat/batch?parallel=true\|false` | admin, commercial |
 | `GET` | `/health` | público |
 
 ## Próximos pasos
