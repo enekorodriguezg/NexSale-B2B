@@ -61,6 +61,24 @@ services:
     volumes:
       - ./data:/code/data:ro
 
+  nexsale_udp:
+    build: .
+    container_name: nexsale_udo
+    restarts: always
+    command: ["python", "scripts/stock_udp_server.py"]
+    env_file:
+      - .env
+    environment:
+      - MYSQL_HOST=db
+      - MYSQL_PORT=3306
+    depends_on:
+      db:
+        condition: service_healthi
+    ports:
+      - "127.0.0.1:9001:9001/udp"
+    networks:
+      - nexsale_net
+
 
   apache:
     build: ./apache

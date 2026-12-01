@@ -1,3 +1,14 @@
+"""Warehouse TCP server (R15): a separate application that answers stock queries.
+
+Protocol (one text line per request, UTF-8):
+    STOCK <sku>  ->  "OK <stock>"               simple data types: text in, integer out
+    LOG          ->  "OK <size>" + <size> bytes  stream: the binary stock movements file (R6)
+    On error     ->  "ERR <message>"
+
+Run:
+    python scripts/stock_tcp_server.py
+"""
+
 import os
 import logging
 import socketserver
