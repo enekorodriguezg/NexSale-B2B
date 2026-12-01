@@ -17,4 +17,4 @@ class StockMovementType(IntEnum):
     ORDER_CREATED = 1
     ORDER_CANCELLED = 2
     ORDER_DELETED = 3
-    MANUAL_ADJUSTEMENT = 4
+    MANUAL_ADJUSTMENT = 4

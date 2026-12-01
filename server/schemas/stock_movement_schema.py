@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, field_serializer
 
 from server.constants import StockMovementType
 
@@ -14,7 +14,7 @@ class StockMovement(BaseModel):
     movement_type: StockMovementType
     order_id: int | None = None
 
-    @field_validator("movement_type")
+    @field_serializer("movement_type")
     def show_type_name(self, movement_type: StockMovementType) -> str:
         return movement_type.name
 
