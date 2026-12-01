@@ -34,3 +34,5 @@ CARRIERS_XML_FILE: Path = DATA_DIR / "carriers.xml"
 
 BACKUPS_DIR: Path = Path(os.getenv("BACKUPS_DIR", "backups"))
 SETTINGS_FILE: Path = Path(os.getenv("SETTINGS_FILE_PATH", "config/settings.ini"))
+
+STOCK_MOVEMENT_FILE: Path = DATA_DIR / "stock_movements.bin"

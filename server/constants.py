@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import Enum, IntEnum
 
 ### --------------------------------------------------###
 
@@ -12,3 +12,9 @@ class OrderStatus(str, Enum):
     SHIPPED = "shipped"
     CANCELLED = "cancelled"
     COMPLETED = "completed"
+
+class StockMovementType(IntEnum):
+    ORDER_CREATED = 1
+    ORDER_CANCELLED = 2
+    ORDER_DELETED = 3
+    MANUAL_ADJUSTEMENT = 4
