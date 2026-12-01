@@ -2,11 +2,11 @@ from functools import lru_cache
 
 from zeep import Client
 from fastapi import HTTPException, status
-
-from server.schemas.vat_schema import VatCheckResult
+from requests.exceptions import RequestException
 from zeep.exceptions import Fault, TransportError
 from zeep.transports import Transport
 
+from server.schemas.vat_schema import VatCheckResult
 
 ### --------------------------------------------------###
 
@@ -43,6 +43,13 @@ def check_vat(country_code: str, vat_number: str) -> VatCheckResult:
             status_code = status.HTTP_503_SERVICE_UNAVAILABLE,
             detail = f"The VAT validation service is not available right now ({e.message})"
         ) from e
+
+    except (RequestException, TransportError) as e:
+        raise HTTPException(
+            status_code = status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail = "The VAT validation service is not available right now"
+        )
+
 
     return VatCheckResult(
         country_code = response.countryCode,
