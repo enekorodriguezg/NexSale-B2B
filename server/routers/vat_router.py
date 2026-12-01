@@ -1,6 +1,6 @@
 from fastapi import APIRouter, status, Depends, Path
 
-from server.schemas.vat_schema import VatCheckResult
+from server.schemas.vat_schema import VatCheckResult, VatBatchResult, VatBatchRequest
 from server.models import User
 from server.api.deps import RoleChecker
 from server.constants import UserRole
@@ -17,3 +17,10 @@ def check_vat(country_code: str = Path(pattern = r"^[A-Za-z]{2}$"),
     vat_number: str = Path(pattern = r"^[A-Za-z0-9]{2,14}$"),
     current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.COMMERCIAL]))):
     return vat_service.check_vat(country_code = country_code.upper(), vat_number = vat_number)
+
+@router.post("/batch", response_model = VatBatchResult, status_code = status.HTTP_200_OK)
+def check_vat_batch(request: VatBatchRequest,
+    parallel: bool = True,
+    current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.COMMERCIAL]))
+):
+    return vat_service.check_vat_batch(vat_numbers = request.vat_numbers, parallel = parallel)
