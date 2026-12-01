@@ -59,7 +59,7 @@ services:
     networks:
       - nexsale_net
     volumes:
-      - ./data:/code/data
+      - ./data:/code/data:ro
 
 
   apache:

@@ -1,3 +1,15 @@
+"""Warehouse TCP client (R15): a separate application that talks to stock_tcp_server.py.
+
+Only uses the standard library, so it can run on any computer with Python.
+
+Usage:
+    python scripts/stock_tcp_client.py stock <sku>
+    python scripts/stock_tcp_client.py log [output_file]
+
+Server address: NEXSALE_TCP_HOST (default localhost) and NEXSALE_TCP_PORT (default 9000).
+"""
+
+
 import os
 import socket
 import struct
@@ -81,6 +93,8 @@ def main() -> int:
         except (OSError, RuntimeError) as e:
             print(f"Error: {e}", file = sys.stderr)
             return 1
+        
+        return 0
 
     print(__doc__)
     return 2
