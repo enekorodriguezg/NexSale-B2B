@@ -1,494 +1,484 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NexSale B2B - Portal de Gestión</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>NexSale B2B</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="module" src="js/app.js"></script>
 </head>
-<body class="bg-slate-100 min-h-screen text-slate-800">
+<body>
 
-    <!-- NAVBAR -->
-    <nav class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center shadow-md">
-        <div class="flex items-center space-x-3">
-            <span class="text-xl font-bold tracking-wide text-blue-400">NexSale B2B</span>
-            <span id="user-badge" class="hidden text-xs bg-slate-700 px-2.5 py-1 rounded-full"></span>
+    <!-- TOP BAR -->
+    <header class="topbar">
+        <div class="brand">NexSale <span>B2B</span></div>
+        <div class="topbar-right">
+            <label class="lang-picker">
+                <span data-i18n="common.language"></span>
+                <select id="language-select">
+                    <option value="en">English</option>
+                    <option value="hr">Hrvatski</option>
+                    <option value="es">Español</option>
+                </select>
+            </label>
+            <span id="user-badge" class="user-badge hidden"></span>
+            <a href="/docs" target="_blank" class="link-light">API docs</a>
+            <button id="logout-button" class="btn btn-light hidden" data-i18n="common.logout"></button>
         </div>
-        <div class="flex items-center space-x-4">
-            <a href="/docs" target="_blank" class="text-sm text-slate-300 hover:text-white underline">Swagger API</a>
-            <button id="logout-btn" onclick="logout()" class="hidden bg-red-600 hover:bg-red-700 text-white text-sm px-3 py-1.5 rounded">
-                Cerrar Sesión
-            </button>
-        </div>
-    </nav>
+    </header>
 
-    <div class="max-w-7xl mx-auto p-6">
+    <div id="toast-area" class="toast-area"></div>
 
-        <!-- ALERTAS -->
-        <div id="alert-box" class="hidden mb-4 p-4 rounded-lg text-sm font-medium"></div>
+    <!-- LOGIN -->
+    <main id="login-view" class="login-view">
+        <form id="login-form" class="card login-card">
+            <h1 data-i18n="login.title"></h1>
+            <p class="muted" data-i18n="login.subtitle"></p>
+            <label><span data-i18n="login.username"></span>
+                <input name="username" required autocomplete="username">
+            </label>
+            <label><span data-i18n="login.password"></span>
+                <input name="password" type="password" required autocomplete="current-password">
+            </label>
+            <p class="form-error hidden"></p>
+            <button class="btn btn-primary btn-block" data-i18n="login.submit"></button>
+            <p class="muted small" data-i18n="login.demo"></p>
+        </form>
+    </main>
 
-        <!-- PANTALLA DE LOGIN -->
-        <div id="login-section" class="max-w-md mx-auto bg-white p-8 rounded-xl shadow-md mt-12">
-            <h2 class="text-2xl font-bold mb-2 text-center">Iniciar Sesión</h2>
-            <p class="text-slate-500 text-sm text-center mb-6">Accede con tu cuenta de NexSale B2B</p>
-            <form onsubmit="handleLogin(event)" class="space-y-4">
-                <div>
-                    <label class="block text-sm font-medium mb-1">Usuario</label>
-                    <input type="text" id="login-username" required placeholder="enekoadmin / enekocom"
-                        class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <!-- APPLICATION -->
+    <div id="app-view" class="app-view hidden">
+        <nav class="sidebar" id="sidebar">
+            <button data-view="products" data-i18n="nav.products"></button>
+            <button data-view="orders" data-i18n="nav.orders"></button>
+            <button data-view="suppliers" data-i18n="nav.suppliers" data-roles="admin,warehouse"></button>
+            <button data-view="carriers" data-i18n="nav.carriers"></button>
+            <button data-view="vat" data-i18n="nav.vat" data-roles="admin,commercial"></button>
+            <button data-view="users" data-i18n="nav.users" data-roles="admin"></button>
+            <button data-view="settings" data-i18n="nav.settings" data-roles="admin"></button>
+            <button data-view="security" data-i18n="nav.security"></button>
+        </nav>
+
+        <main class="content">
+
+            <!-- PRODUCTS -->
+            <section id="view-products" class="view">
+                <div class="view-header">
+                    <h2 data-i18n="products.title"></h2>
+                    <button class="btn btn-primary" data-action="new-product" data-roles="admin,warehouse" data-i18n="products.new"></button>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium mb-1">Contraseña</label>
-                    <input type="password" id="login-password" required placeholder="••••••••"
-                        class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <form class="toolbar" id="products-filter">
+                    <input name="category" data-i18n-placeholder="products.filterCategory">
+                    <select name="order_by">
+                        <option value="id">ID</option>
+                        <option value="name" data-i18n="products.name"></option>
+                        <option value="base_price" data-i18n="products.price"></option>
+                        <option value="stock" data-i18n="products.stock"></option>
+                    </select>
+                    <select name="sort_order">
+                        <option value="asc" data-i18n="common.asc"></option>
+                        <option value="desc" data-i18n="common.desc"></option>
+                    </select>
+                    <button class="btn" data-i18n="common.apply"></button>
+                </form>
+                <div class="card table-card">
+                    <table>
+                        <thead><tr>
+                            <th></th><th>SKU</th><th data-i18n="products.name"></th><th data-i18n="products.category"></th>
+                            <th class="num" data-i18n="products.price"></th><th class="num" data-i18n="products.stock"></th>
+                            <th class="num" data-i18n="products.inventoryValue"></th><th data-i18n="products.status"></th><th></th>
+                        </tr></thead>
+                        <tbody id="products-body"></tbody>
+                    </table>
                 </div>
-                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition">
-                    Entrar
-                </button>
-            </form>
-        </div>
+            </section>
 
-        <!-- DASHBOARD PRINCIPAL -->
-        <div id="app-section" class="hidden space-y-8">
+            <!-- ORDERS -->
+            <section id="view-orders" class="view">
+                <div class="view-header">
+                    <h2 data-i18n="orders.title"></h2>
+                    <button class="btn btn-primary" data-action="new-order" data-roles="admin,commercial" data-i18n="orders.new"></button>
+                </div>
+                <form class="toolbar" id="orders-filter">
+                    <input name="customer" data-i18n-placeholder="orders.searchCustomer">
+                    <select name="order_by">
+                        <option value="id">ID</option>
+                        <option value="created_at" data-i18n="orders.date"></option>
+                        <option value="base_total" data-i18n="orders.total"></option>
+                        <option value="status" data-i18n="orders.status"></option>
+                    </select>
+                    <select name="sort_order">
+                        <option value="desc" data-i18n="common.desc"></option>
+                        <option value="asc" data-i18n="common.asc"></option>
+                    </select>
+                    <button class="btn" data-i18n="common.apply"></button>
+                </form>
+                <div class="card table-card">
+                    <table>
+                        <thead><tr>
+                            <th>ID</th><th data-i18n="orders.customer"></th><th data-i18n="orders.taxId"></th>
+                            <th data-i18n="orders.items"></th><th class="num" data-i18n="orders.total"></th>
+                            <th data-i18n="orders.status"></th><th></th>
+                        </tr></thead>
+                        <tbody id="orders-body"></tbody>
+                    </table>
+                </div>
+            </section>
 
-            <!-- TABS -->
-            <div class="flex space-x-4 border-b border-slate-300 pb-2">
-                <button onclick="switchTab('products')" id="tab-products" class="font-semibold px-4 py-2 rounded-lg bg-blue-600 text-white">
-                    Catálogo de Productos
-                </button>
-                <button onclick="switchTab('orders')" id="tab-orders" class="font-semibold px-4 py-2 rounded-lg bg-white text-slate-700 hover:bg-slate-200">
-                    Pedidos y Facturación
-                </button>
-            </div>
+            <!-- SUPPLIERS (JSON file) -->
+            <section id="view-suppliers" class="view">
+                <div class="view-header">
+                    <h2 data-i18n="suppliers.title"></h2>
+                    <button class="btn btn-primary" data-action="new-supplier" data-i18n="suppliers.new"></button>
+                </div>
+                <form class="toolbar" id="suppliers-filter">
+                    <input name="category" data-i18n-placeholder="products.filterCategory">
+                    <button class="btn" data-i18n="common.apply"></button>
+                </form>
+                <div class="card table-card">
+                    <table>
+                        <thead><tr>
+                            <th data-i18n="common.code"></th><th data-i18n="common.name"></th><th data-i18n="suppliers.contact"></th>
+                            <th>Email</th><th data-i18n="common.phone"></th><th data-i18n="products.category"></th><th></th>
+                        </tr></thead>
+                        <tbody id="suppliers-body"></tbody>
+                    </table>
+                </div>
+            </section>
 
-            <!-- SECCIÓN PRODUCTOS -->
-            <div id="section-products" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
-                <!-- Formulario Nuevo Producto (Admin / Warehouse) -->
-                <div id="create-product-card" class="bg-white p-6 rounded-xl shadow-sm h-fit">
-                    <h3 class="text-lg font-bold mb-4">Nuevo Producto</h3>
-                    <form onsubmit="handleCreateProduct(event)" class="space-y-3 text-sm">
-                        <input type="text" id="prod-sku" placeholder="SKU (ej. LAP-001)" required class="w-full border rounded px-3 py-2">
-                        <input type="text" id="prod-name" placeholder="Nombre del producto" required class="w-full border rounded px-3 py-2">
-                        <input type="text" id="prod-desc" placeholder="Descripción" required class="w-full border rounded px-3 py-2">
-                        <input type="text" id="prod-cat" placeholder="Categoría (ej. Hardware)" required class="w-full border rounded px-3 py-2">
-                        <div class="grid grid-cols-2 gap-2">
-                            <input type="number" step="0.01" min="0" id="prod-price" placeholder="Precio Base (€)" required class="w-full border rounded px-3 py-2">
-                            <input type="number" min="0" id="prod-stock" placeholder="Stock inicial" required class="w-full border rounded px-3 py-2">
+            <!-- CARRIERS (XML file) -->
+            <section id="view-carriers" class="view">
+                <div class="view-header">
+                    <h2 data-i18n="carriers.title"></h2>
+                    <button class="btn btn-primary" data-action="new-carrier" data-roles="admin,warehouse" data-i18n="carriers.new"></button>
+                </div>
+                <div class="card table-card">
+                    <table>
+                        <thead><tr>
+                            <th data-i18n="common.code"></th><th data-i18n="common.name"></th><th data-i18n="common.phone"></th>
+                            <th class="num" data-i18n="carriers.price"></th><th class="num" data-i18n="carriers.days"></th><th></th>
+                        </tr></thead>
+                        <tbody id="carriers-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- VAT (SOAP VIES + thread pool) -->
+            <section id="view-vat" class="view">
+                <div class="view-header"><h2 data-i18n="vat.title"></h2></div>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 data-i18n="vat.singleTitle"></h3>
+                        <p class="muted" data-i18n="vat.singleHelp"></p>
+                        <button class="btn btn-primary" data-action="open-vat" data-i18n="vat.open"></button>
+                    </div>
+                    <form class="card" id="vat-batch-form">
+                        <h3 data-i18n="vat.batchTitle"></h3>
+                        <p class="muted" data-i18n="vat.batchHelp"></p>
+                        <textarea name="numbers" rows="6">HR81793146560
+IE6388047V
+HR12345678903</textarea>
+                        <div class="button-row">
+                            <button class="btn btn-primary" value="parallel" data-i18n="vat.runParallel"></button>
+                            <button class="btn" value="sequential" data-i18n="vat.runSequential"></button>
+                            <button class="btn" value="compare" data-i18n="vat.compare"></button>
                         </div>
-                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded">
-                            Crear Producto
-                        </button>
+                        <p class="form-error hidden"></p>
                     </form>
                 </div>
+                <div id="vat-batch-result"></div>
+            </section>
 
-                <!-- Lista de Productos -->
-                <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-lg font-bold">Inventario Actual</h3>
-                        <button onclick="loadProducts()" class="text-sm bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded">🔄 Actualizar</button>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left text-sm border-collapse">
-                            <thead>
-                                <tr class="border-b bg-slate-50 text-slate-600">
-                                    <th class="p-2">Img</th>
-                                    <th class="p-2">ID / SKU</th>
-                                    <th class="p-2">Nombre</th>
-                                    <th class="p-2">Precio</th>
-                                    <th class="p-2">Stock</th>
-                                    <th class="p-2">Subir Imagen (BLOB)</th>
-                                </tr>
-                            </thead>
-                            <tbody id="products-tbody" class="divide-y"></tbody>
-                        </table>
-                    </div>
+            <!-- USERS -->
+            <section id="view-users" class="view">
+                <div class="view-header">
+                    <h2 data-i18n="users.title"></h2>
+                    <button class="btn btn-primary" data-action="new-user" data-i18n="users.new"></button>
                 </div>
-            </div>
+                <div class="card table-card">
+                    <table>
+                        <thead><tr>
+                            <th>ID</th><th data-i18n="login.username"></th><th data-i18n="users.role"></th>
+                            <th data-i18n="users.active"></th><th></th>
+                        </tr></thead>
+                        <tbody id="users-body"></tbody>
+                    </table>
+                </div>
+            </section>
 
-            <!-- SECCIÓN PEDIDOS -->
-            <div id="section-orders" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-                <!-- Crear Pedido (Admin / Commercial) -->
-                <div id="create-order-card" class="bg-white p-6 rounded-xl shadow-sm h-fit">
-                    <h3 class="text-lg font-bold mb-4">Crear Nuevo Pedido</h3>
-                    <form onsubmit="handleCreateOrder(event)" class="space-y-3 text-sm">
-                        <div>
-                            <label class="block text-xs text-slate-500 mb-1">Cliente / Empresa</label>
-                            <input type="text" id="order-customer" placeholder="Ej. TechCorp d.o.o." required class="w-full border rounded px-3 py-2">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-slate-500 mb-1">NIF Croata (OIB - 11 dígitos)</label>
-                            <div class="flex space-x-2">
-                                <input type="text" id="order-oib" value="12345678903" required maxlength="11" class="w-full border rounded px-3 py-2 font-mono">
-                                <button type="button" onclick="generateValidOIB()" class="bg-slate-200 hover:bg-slate-300 px-2.5 rounded text-xs">Generar</button>
-                            </div>
-                        </div>
-
-                        <div class="border-t pt-3">
-                            <label class="block text-xs font-semibold mb-2">Líneas de Pedido</label>
-                            <div id="order-items-container" class="space-y-2"></div>
-                            <button type="button" onclick="addOrderItemRow()" class="mt-2 text-xs text-blue-600 hover:underline font-medium">
-                                + Añadir otro producto
-                            </button>
-                        </div>
-
-                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded mt-4">
-                            Confirmar Pedido
-                        </button>
+            <!-- SETTINGS (INI) + BACKUPS (process) -->
+            <section id="view-settings" class="view">
+                <div class="view-header"><h2 data-i18n="settings.title"></h2></div>
+                <div class="grid-2">
+                    <form class="card" id="settings-form">
+                        <h3 data-i18n="settings.appSettings"></h3>
+                        <label><span data-i18n="settings.companyName"></span><input name="company_name" required></label>
+                        <label><span data-i18n="settings.currency"></span><input name="currency" required maxlength="3" pattern="[A-Za-z]{3}"></label>
+                        <label><span data-i18n="settings.threshold"></span><input name="low_stock_threshold" type="number" min="0" required></label>
+                        <p class="form-error hidden"></p>
+                        <button class="btn btn-primary" data-i18n="common.save"></button>
                     </form>
-                </div>
-
-                <!-- Lista de Pedidos -->
-                <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-lg font-bold">Historial de Pedidos</h3>
-                        <button onclick="loadOrders()" class="text-sm bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded">🔄 Actualizar</button>
+                    <div class="card">
+                        <h3 data-i18n="settings.backupTitle"></h3>
+                        <p class="muted" data-i18n="settings.backupHelp"></p>
+                        <button class="btn btn-primary" data-action="backup" data-i18n="settings.backupRun"></button>
+                        <p id="backup-result" class="result-line"></p>
                     </div>
-                    <div id="orders-list" class="space-y-4"></div>
                 </div>
-            </div>
+            </section>
 
-        </div>
+            <!-- SECURITY (RSA) -->
+            <section id="view-security" class="view">
+                <div class="view-header"><h2 data-i18n="security.title"></h2></div>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 data-i18n="security.verifyTitle"></h3>
+                        <p class="muted" data-i18n="security.verifyHelp"></p>
+                        <button class="btn btn-primary" data-action="open-verify" data-i18n="security.verifyOpen"></button>
+                    </div>
+                    <div class="card">
+                        <h3 data-i18n="security.inboxTitle"></h3>
+                        <p class="muted" data-i18n="security.inboxHelp"></p>
+                        <button class="btn btn-primary" data-action="open-inbox" data-i18n="security.inboxOpen"></button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 data-i18n="security.publicKey"></h3>
+                    <pre id="public-key" class="code-block"></pre>
+                </div>
+            </section>
+        </main>
     </div>
 
-    <script>
-        let token = localStorage.getItem('nexsale_token') || null;
-        let currentUser = null;
-        let cachedProducts = [];
+    <!-- ============ DIALOGS ============ -->
 
-        function showAlert(msg, isError = false) {
-            const box = document.getElementById('alert-box');
-            box.textContent = msg;
-            box.className = `mb-4 p-4 rounded-lg text-sm font-medium ${isError ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}`;
-            box.classList.remove('hidden');
-            setTimeout(() => box.classList.add('hidden'), 5000);
-        }
+    <!-- Generic confirmation -->
+    <dialog id="confirm-dialog">
+        <form method="dialog">
+            <h3 data-i18n="common.confirm"></h3>
+            <p class="dialog-message"></p>
+            <div class="dialog-buttons">
+                <button value="cancel" class="btn" data-i18n="common.cancel"></button>
+                <button value="ok" class="btn btn-danger" data-i18n="common.yes"></button>
+            </div>
+        </form>
+    </dialog>
 
-        async function apiFetch(url, options = {}) {
-            const headers = options.headers || {};
-            if (token) headers['Authorization'] = `Bearer ${token}`;
-            const response = await fetch(url, { ...options, headers });
-            if (response.status === 401) {
-                logout();
-                throw new Error("Sesión expirada o no autorizada");
-            }
-            return response;
-        }
+    <!-- Product: create / edit / image -->
+    <dialog id="product-dialog">
+        <form>
+            <h3 class="dialog-title"></h3>
+            <div class="grid-2">
+                <label>SKU<input name="sku" required></label>
+                <label><span data-i18n="products.name"></span><input name="name" required></label>
+                <label><span data-i18n="products.category"></span><input name="category" required></label>
+                <label><span data-i18n="products.price"></span><input name="base_price" type="number" step="0.01" min="0" required></label>
+                <label><span data-i18n="products.stock"></span><input name="stock" type="number" min="0" required></label>
+                <label><span data-i18n="products.image"></span><input name="image" type="file" accept="image/*"></label>
+            </div>
+            <label><span data-i18n="products.description"></span><textarea name="description" rows="2"></textarea></label>
+            <p class="form-error hidden"></p>
+            <div class="dialog-buttons">
+                <button type="button" value="cancel" class="btn" data-i18n="common.cancel"></button>
+                <button class="btn btn-primary" data-i18n="common.save"></button>
+            </div>
+        </form>
+    </dialog>
 
-        // --- AUTENTICACIÓN ---
-        async function handleLogin(e) {
-            e.preventDefault();
-            const formData = new URLSearchParams();
-            formData.append('username', document.getElementById('login-username').value);
-            formData.append('password', document.getElementById('login-password').value);
+    <!-- Product prices in other currencies (REST client) -->
+    <dialog id="prices-dialog">
+        <form>
+            <h3 class="dialog-title"></h3>
+            <div class="toolbar">
+                <input name="currencies" value="USD,GBP,CHF" required>
+                <button class="btn btn-primary" data-i18n="prices.convert"></button>
+            </div>
+            <p class="muted small" data-i18n="prices.source"></p>
+            <div class="dialog-result"></div>
+            <p class="form-error hidden"></p>
+            <div class="dialog-buttons">
+                <button type="button" value="cancel" class="btn" data-i18n="common.close"></button>
+            </div>
+        </form>
+    </dialog>
 
-            try {
-                const res = await fetch('/auth/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: formData
-                });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.detail || 'Error al iniciar sesión');
+    <!-- Stock movements (binary file) -->
+    <dialog id="movements-dialog" class="wide">
+        <form>
+            <h3 class="dialog-title"></h3>
+            <div class="dialog-result"></div>
+            <div class="dialog-buttons">
+                <button type="button" value="cancel" class="btn" data-i18n="common.close"></button>
+            </div>
+        </form>
+    </dialog>
 
-                token = data.access_token;
-                localStorage.setItem('nexsale_token', token);
-                await initSession();
-            } catch (err) {
-                showAlert(err.message, true);
-            }
-        }
+    <!-- New order -->
+    <dialog id="order-dialog" class="wide">
+        <form>
+            <h3 data-i18n="orders.new"></h3>
+            <div class="grid-2">
+                <label><span data-i18n="orders.taxId"></span>
+                    <span class="input-with-button">
+                        <input name="customer_tax_id" required minlength="11" maxlength="11" pattern="[0-9]{11}">
+                        <button type="button" class="btn" data-action="check-vat" data-i18n="orders.checkVat"></button>
+                    </span>
+                </label>
+                <label><span data-i18n="orders.customer"></span><input name="customer_name" required></label>
+            </div>
+            <p class="vat-note muted small"></p>
+            <h4 data-i18n="orders.items"></h4>
+            <table class="items-table">
+                <thead><tr><th data-i18n="orders.product"></th><th class="num" data-i18n="orders.quantity"></th><th class="num" data-i18n="orders.subtotal"></th><th></th></tr></thead>
+                <tbody></tbody>
+            </table>
+            <button type="button" class="btn btn-small" data-action="add-item" data-i18n="orders.addItem"></button>
+            <p class="order-total"></p>
+            <p class="form-error hidden"></p>
+            <div class="dialog-buttons">
+                <button type="button" value="cancel" class="btn" data-i18n="common.cancel"></button>
+                <button class="btn btn-primary" data-i18n="orders.create"></button>
+            </div>
+        </form>
+    </dialog>
 
-        async function initSession() {
-            if (!token) return;
-            try {
-                const res = await apiFetch('/auth/me');
-                currentUser = await res.json();
+    <!-- Edit order -->
+    <dialog id="order-edit-dialog">
+        <form>
+            <h3 class="dialog-title"></h3>
+            <label><span data-i18n="orders.customer"></span><input name="customer_name" required></label>
+            <label><span data-i18n="orders.taxId"></span><input name="customer_tax_id" required minlength="11" maxlength="11" pattern="[0-9]{11}"></label>
+            <label><span data-i18n="orders.status"></span>
+                <select name="status">
+                    <option value="pending" data-i18n="status.pending"></option>
+                    <option value="shipped" data-i18n="status.shipped"></option>
+                    <option value="completed" data-i18n="status.completed"></option>
+                    <option value="cancelled" data-i18n="status.cancelled"></option>
+                </select>
+            </label>
+            <p class="muted small" data-i18n="orders.cancelNote"></p>
+            <p class="form-error hidden"></p>
+            <div class="dialog-buttons">
+                <button type="button" value="cancel" class="btn" data-i18n="common.cancel"></button>
+                <button class="btn btn-primary" data-i18n="common.save"></button>
+            </div>
+        </form>
+    </dialog>
 
-                document.getElementById('login-section').classList.add('hidden');
-                document.getElementById('app-section').classList.remove('hidden');
-                document.getElementById('logout-btn').classList.remove('hidden');
+    <!-- VAT check (SOAP VIES) -->
+    <dialog id="vat-dialog">
+        <form>
+            <h3 data-i18n="vat.singleTitle"></h3>
+            <div class="vat-inputs">
+                <label><span data-i18n="vat.country"></span><input name="country_code" required maxlength="2" pattern="[A-Za-z]{2}" value="HR"></label>
+                <label><span data-i18n="vat.number"></span><input name="vat_number" required pattern="[A-Za-z0-9]{2,14}"></label>
+            </div>
+            <div class="dialog-result"></div>
+            <p class="form-error hidden"></p>
+            <div class="dialog-buttons">
+                <button type="button" value="cancel" class="btn" data-i18n="common.close"></button>
+                <button type="button" class="btn btn-success hidden" data-action="use-vat" data-i18n="vat.useData"></button>
+                <button class="btn btn-primary" data-i18n="vat.check"></button>
+            </div>
+        </form>
+    </dialog>
 
-                const badge = document.getElementById('user-badge');
-                badge.textContent = `${currentUser.username} (${currentUser.role.toUpperCase()})`;
-                badge.classList.remove('hidden');
+    <!-- Verify invoice signature -->
+    <dialog id="verify-dialog">
+        <form>
+            <h3 data-i18n="security.verifyTitle"></h3>
+            <p class="prefilled-file muted small hidden"></p>
+            <label><span data-i18n="security.file"></span><input name="file" type="file"></label>
+            <label><span data-i18n="security.signature"></span><textarea name="signature" rows="4" required></textarea></label>
+            <div class="dialog-result"></div>
+            <p class="form-error hidden"></p>
+            <div class="dialog-buttons">
+                <button type="button" value="cancel" class="btn" data-i18n="common.close"></button>
+                <button class="btn btn-primary" data-i18n="security.verify"></button>
+            </div>
+        </form>
+    </dialog>
 
-                await loadProducts();
-                await loadOrders();
-                resetOrderForm();
-            } catch (err) {
-                logout();
-            }
-        }
+    <!-- Secure inbox (RSA-OAEP) -->
+    <dialog id="inbox-dialog" class="wide">
+        <form>
+            <h3 data-i18n="security.inboxTitle"></h3>
+            <label><span data-i18n="security.message"></span><textarea name="message" rows="3" required></textarea></label>
+            <div class="button-row">
+                <button class="btn btn-primary" data-i18n="security.encrypt"></button>
+                <button type="button" class="btn" data-action="decrypt" data-roles="admin" data-i18n="security.decrypt"></button>
+            </div>
+            <label><span data-i18n="security.ciphertext"></span><textarea name="ciphertext" rows="4" readonly></textarea></label>
+            <div class="dialog-result"></div>
+            <p class="form-error hidden"></p>
+            <div class="dialog-buttons">
+                <button type="button" value="cancel" class="btn" data-i18n="common.close"></button>
+            </div>
+        </form>
+    </dialog>
 
-        function logout() {
-            token = null;
-            currentUser = null;
-            localStorage.removeItem('nexsale_token');
-            document.getElementById('login-section').classList.remove('hidden');
-            document.getElementById('app-section').classList.add('hidden');
-            document.getElementById('logout-btn').classList.add('hidden');
-            document.getElementById('user-badge').classList.add('hidden');
-        }
+    <!-- Supplier -->
+    <dialog id="supplier-dialog">
+        <form>
+            <h3 class="dialog-title"></h3>
+            <div class="grid-2">
+                <label><span data-i18n="common.code"></span><input name="code" required maxlength="20"></label>
+                <label><span data-i18n="common.name"></span><input name="name" required></label>
+                <label><span data-i18n="suppliers.contact"></span><input name="contact_person" required></label>
+                <label>Email<input name="email" type="email" required></label>
+                <label><span data-i18n="common.phone"></span><input name="phone" required minlength="6"></label>
+                <label><span data-i18n="products.category"></span><input name="category" required></label>
+            </div>
+            <p class="form-error hidden"></p>
+            <div class="dialog-buttons">
+                <button type="button" value="cancel" class="btn" data-i18n="common.cancel"></button>
+                <button class="btn btn-primary" data-i18n="common.save"></button>
+            </div>
+        </form>
+    </dialog>
 
-        function switchTab(tab) {
-            const isProd = tab === 'products';
-            document.getElementById('section-products').classList.toggle('hidden', !isProd);
-            document.getElementById('section-orders').classList.toggle('hidden', isProd);
-            document.getElementById('tab-products').className = isProd
-                ? 'font-semibold px-4 py-2 rounded-lg bg-blue-600 text-white'
-                : 'font-semibold px-4 py-2 rounded-lg bg-white text-slate-700 hover:bg-slate-200';
-            document.getElementById('tab-orders').className = !isProd
-                ? 'font-semibold px-4 py-2 rounded-lg bg-blue-600 text-white'
-                : 'font-semibold px-4 py-2 rounded-lg bg-white text-slate-700 hover:bg-slate-200';
-        }
+    <!-- Carrier -->
+    <dialog id="carrier-dialog">
+        <form>
+            <h3 class="dialog-title"></h3>
+            <div class="grid-2">
+                <label><span data-i18n="common.code"></span><input name="code" required maxlength="20"></label>
+                <label><span data-i18n="common.name"></span><input name="name" required></label>
+                <label><span data-i18n="common.phone"></span><input name="phone" required minlength="6"></label>
+                <label><span data-i18n="carriers.price"></span><input name="price_per_shipment" type="number" step="0.01" min="0" required></label>
+                <label><span data-i18n="carriers.days"></span><input name="delivery_days" type="number" min="1" max="60" required></label>
+            </div>
+            <p class="form-error hidden"></p>
+            <div class="dialog-buttons">
+                <button type="button" value="cancel" class="btn" data-i18n="common.cancel"></button>
+                <button class="btn btn-primary" data-i18n="common.save"></button>
+            </div>
+        </form>
+    </dialog>
 
-        // --- PRODUCTOS Y BLOBs ---
-        async function loadProducts() {
-            try {
-                const res = await apiFetch('/products?order_by=id&sort_order=asc');
-                cachedProducts = await res.json();
-                const tbody = document.getElementById('products-tbody');
-                tbody.innerHTML = '';
+    <!-- User -->
+    <dialog id="user-dialog">
+        <form>
+            <h3 class="dialog-title"></h3>
+            <label><span data-i18n="login.username"></span><input name="username" required minlength="5" maxlength="50"></label>
+            <label><span data-i18n="login.password"></span><input name="password" type="password" minlength="6" autocomplete="new-password"></label>
+            <p class="muted small password-note" data-i18n="users.passwordNote"></p>
+            <label><span data-i18n="users.role"></span>
+                <select name="role">
+                    <option value="commercial" data-i18n="roles.commercial"></option>
+                    <option value="warehouse" data-i18n="roles.warehouse"></option>
+                    <option value="admin" data-i18n="roles.admin"></option>
+                </select>
+            </label>
+            <label class="checkbox-label"><input name="is_active" type="checkbox" checked> <span data-i18n="users.active"></span></label>
+            <p class="form-error hidden"></p>
+            <div class="dialog-buttons">
+                <button type="button" value="cancel" class="btn" data-i18n="common.cancel"></button>
+                <button class="btn btn-primary" data-i18n="common.save"></button>
+            </div>
+        </form>
+    </dialog>
 
-                for (const p of cachedProducts) {
-                    const statusColor = p.stock_status === 'IN_STOCK' ? 'bg-emerald-100 text-emerald-700'
-                        : p.stock_status === 'LOW_STOCK' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700';
-
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td class="p-2">
-                            <img id="img-prod-${p.id}" src="https://placehold.co/48x48?text=No+Img" 
-                                 class="w-12 h-12 object-cover rounded border" alt="prod">
-                        </td>
-                        <td class="p-2 font-mono text-xs"><strong>#${p.id}</strong><br>${p.sku}</td>
-                        <td class="p-2">
-                            <div class="font-semibold">${p.name}</div>
-                            <div class="text-xs text-slate-500">${p.category} - ${p.description || ''}</div>
-                        </td>
-                        <td class="p-2 font-semibold">${p.base_price.toFixed(2)} €</td>
-                        <td class="p-2">
-                            <span class="px-2 py-0.5 rounded text-xs font-bold ${statusColor}">${p.stock} uds (${p.stock_status})</span>
-                        </td>
-                        <td class="p-2">
-                            <input type="file" accept="image/*" onchange="uploadImage(${p.id}, this)" class="text-xs w-44">
-                        </td>
-                    `;
-                    tbody.appendChild(tr);
-                    fetchProductImageBlob(p.id);
-                }
-            } catch (err) {
-                showAlert(err.message, true);
-            }
-        }
-
-        async function fetchProductImageBlob(productId) {
-            try {
-                const res = await apiFetch(`/products/${productId}/image`);
-                if (res.ok) {
-                    const blob = await res.blob();
-                    document.getElementById(`img-prod-${productId}`).src = URL.createObjectURL(blob);
-                }
-            } catch (_) {}
-        }
-
-        async function uploadImage(productId, inputEl) {
-            if (!inputEl.files.length) return;
-            const formData = new FormData();
-            formData.append('file', inputEl.files[0]);
-
-            try {
-                const res = await apiFetch(`/products/${productId}/image`, {
-                    method: 'PUT',
-                    body: formData
-                });
-                if (!res.ok) {
-                    const err = await res.json();
-                    throw new Error(err.detail || 'Error subiendo imagen');
-                }
-                showAlert(`Imagen actualizada para el producto #${productId}`);
-                fetchProductImageBlob(productId);
-            } catch (err) {
-                showAlert(err.message, true);
-            }
-        }
-
-        async function handleCreateProduct(e) {
-            e.preventDefault();
-            const payload = {
-                sku: document.getElementById('prod-sku').value,
-                name: document.getElementById('prod-name').value,
-                description: document.getElementById('prod-desc').value,
-                category: document.getElementById('prod-cat').value,
-                base_price: parseFloat(document.getElementById('prod-price').value),
-                stock: parseInt(document.getElementById('prod-stock').value, 10)
-            };
-
-            try {
-                const res = await apiFetch('/products', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.detail || 'No se pudo crear el producto');
-
-                showAlert(`Producto "${data.name}" creado con éxito`);
-                e.target.reset();
-                await loadProducts();
-                resetOrderForm();
-            } catch (err) {
-                showAlert(err.message, true);
-            }
-        }
-
-        // --- PEDIDOS Y REPORTES (PDF / RTF) ---
-        function generateValidOIB() {
-            // Algoritmo oficial ISO 7064, MOD 11, 10 para stdnum.hr.oib
-            let digits = Array.from({length: 10}, () => Math.floor(Math.random() * 10));
-            let t = 10;
-            for (let d of digits) {
-                t = (t + d) % 10;
-                if (t === 0) t = 10;
-                t = (t * 2) % 11;
-            }
-            let check = (11 - t) % 10;
-            document.getElementById('order-oib').value = digits.join('') + check;
-        }
-
-        function addOrderItemRow() {
-            const container = document.getElementById('order-items-container');
-            const div = document.createElement('div');
-            div.className = 'flex space-x-2';
-            const options = cachedProducts.map(p => `<option value="${p.id}">#${p.id} ${p.name} (${p.base_price}€ | Stock: ${p.stock})</option>`).join('');
-            div.innerHTML = `
-                <select class="order-prod-id w-2/3 border rounded px-2 py-1.5 text-xs" required>${options}</select>
-                <input type="number" min="1" value="1" class="order-prod-qty w-1/3 border rounded px-2 py-1.5 text-xs" required>
-            `;
-            container.appendChild(div);
-        }
-
-        function resetOrderForm() {
-            document.getElementById('order-items-container').innerHTML = '';
-            generateValidOIB();
-            if (cachedProducts.length > 0) addOrderItemRow();
-        }
-
-        async function handleCreateOrder(e) {
-            e.preventDefault();
-            const prodSelects = document.querySelectorAll('.order-prod-id');
-            const qtyInputs = document.querySelectorAll('.order-prod-qty');
-            const items = [];
-            prodSelects.forEach((sel, idx) => {
-                items.push({
-                    product_id: parseInt(sel.value, 10),
-                    quantity: parseInt(qtyInputs[idx].value, 10)
-                });
-            });
-
-            const payload = {
-                customer_name: document.getElementById('order-customer').value,
-                customer_tax_id: document.getElementById('order-oib').value,
-                items
-            };
-
-            try {
-                const res = await apiFetch('/orders', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                const data = await res.json();
-                if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail));
-
-                showAlert(`Pedido #${data.id} creado correctamente`);
-                await loadProducts();
-                await loadOrders();
-                resetOrderForm();
-            } catch (err) {
-                showAlert(err.message, true);
-            }
-        }
-
-        async function loadOrders() {
-            try {
-                const res = await apiFetch('/orders?order_by=id&sort_order=desc');
-                const orders = await res.json();
-                const list = document.getElementById('orders-list');
-                list.innerHTML = '';
-
-                if (!orders.length) {
-                    list.innerHTML = '<p class="text-sm text-slate-500">No hay pedidos registrados.</p>';
-                    return;
-                }
-
-                for (const o of orders) {
-                    const itemsHtml = o.items.map(i => `
-                        <li class="text-xs text-slate-600">
-                            • ${i.quantity}x <strong>${i.product ? i.product.name : 'Prod #' + i.product_id}</strong> 
-                            (${i.unit_price.toFixed(2)}€/ud) = <strong>${i.total_price.toFixed(2)}€</strong>
-                        </li>
-                    `).join('');
-
-                    const card = document.createElement('div');
-                    card.className = 'border rounded-lg p-4 bg-slate-50 flex justify-between items-start';
-                    card.innerHTML = `
-                        <div>
-                            <div class="font-bold text-sm">Pedido #${o.id} — ${o.customer_name}</div>
-                            <div class="text-xs text-slate-500 mb-2">OIB: ${o.customer_tax_id} | Usuario ID: ${o.user_id}</div>
-                            <ul class="space-y-1 mb-2">${itemsHtml}</ul>
-                            <div class="text-sm font-bold text-blue-700">Total: ${o.order_price.toFixed(2)} €</div>
-                        </div>
-                        <div class="flex flex-col space-y-2 text-xs">
-                            <button onclick="downloadReport(${o.id}, 'pdf')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded">
-                                📄 Factura PDF
-                            </button>
-                            <button onclick="downloadReport(${o.id}, 'rtf')" class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-1.5 rounded">
-                                📝 Factura RTF
-                            </button>
-                            ${currentUser?.role === 'admin' ? `
-                            <button onclick="deleteOrder(${o.id})" class="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1.5 rounded">
-                                🗑️ Eliminar
-                            </button>` : ''}
-                        </div>
-                    `;
-                    list.appendChild(card);
-                }
-            } catch (err) {
-                showAlert(err.message, true);
-            }
-        }
-
-        async function downloadReport(orderId, format) {
-            try {
-                const res = await apiFetch(`/orders/${orderId}/report?format=${format}`);
-                if (!res.ok) throw new Error('Error generando el reporte');
-                const blob = await res.blob();
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `order_${orderId}_invoice.${format}`;
-                a.click();
-            } catch (err) {
-                showAlert(err.message, true);
-            }
-        }
-
-        async function deleteOrder(orderId) {
-            if (!confirm(`¿Seguro que deseas eliminar el pedido #${orderId}?`)) return;
-            try {
-                const res = await apiFetch(`/orders/${orderId}`, { method: 'DELETE' });
-                if (!res.ok) throw new Error('No se pudo eliminar el pedido');
-                showAlert(`Pedido #${orderId} eliminado`);
-                await loadOrders();
-            } catch (err) {
-                showAlert(err.message, true);
-            }
-        }
-
-        // Auto-inicio si ya hay token guardado
-        initSession();
-    </script>
 </body>
 </html>
