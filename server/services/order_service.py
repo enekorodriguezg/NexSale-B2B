@@ -79,7 +79,7 @@ def create_order(db: Session, order_data: OrderCreate, user_id: int) -> Order:
 
         for movement in movements:
             movement.order_id = new_order.id
-            stock_movement_service.append_movements(movements)
+        stock_movement_service.append_movements(movements)
 
         return new_order
 
