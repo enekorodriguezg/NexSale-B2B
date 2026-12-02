@@ -28,4 +28,4 @@ def delete_user(user_id: int, db: Session = Depends(get_db), current_user: User 
 @router.put("/{user_id}", response_model = UserResponse, status_code = status.HTTP_200_OK)
 def update_user(user_id: int, user_in: UserUpdate, db: Session = Depends(get_db), current_user: User = Depends(admin_only)):
     user = user_service.update_user(user_id = user_id, user_in = user_in, db = db, current_user = current_user)
-    return user 
+    return user

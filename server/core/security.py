@@ -39,7 +39,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None) -> s
         expire = now + expires_delta
     else:
         expire = now + timedelta(minutes = ACCESS_TOKEN_EXPIRE_MINUTES)
-        
+
     to_encode["exp"] = expire
     to_encode["iat"] = now
 

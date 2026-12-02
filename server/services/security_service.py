@@ -18,7 +18,7 @@ def decrypt_message(message: EncryptedMessage) -> DecryptedMessage:
             status_code = status.HTTP_400_BAD_REQUEST,
             detail = "Message could not be decrypted with the server private key"
         ) from e
-    
+
     return DecryptedMessage(plain_text = plain_text)
 
 def verify_document(document: bytes, signature: str) -> SignatureVerification:

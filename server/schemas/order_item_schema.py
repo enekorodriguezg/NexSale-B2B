@@ -18,7 +18,7 @@ class OrderItemCreate(OrderItemBase):
 
 
 class OrderItemResponse(OrderItemBase):
-    id: int 
+    id: int
     unit_price: float = Field(ge = 0.0, description = "Price frozen at purchase time")
     product: ProductSummary | None = Field(default=None, description = "Product details")
 
@@ -29,4 +29,3 @@ class OrderItemResponse(OrderItemBase):
     def total_price(self) -> float:
         return round(self.quantity*self.unit_price,2)
 
-    

@@ -13,4 +13,4 @@ router = APIRouter(prefix = "/backups", tags = ["Backups"])
 
 @router.post("", response_model = BackupResult, status_code = status.HTTP_201_CREATED)
 def create_backup(current_user: User = Depends(admin_only)):
-    return backup_service.create_backup()  
+    return backup_service.create_backup()

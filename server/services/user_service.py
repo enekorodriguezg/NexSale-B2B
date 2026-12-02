@@ -29,7 +29,7 @@ def get_all_users(order_by: str, sort_order: str, db: Session) -> list[User]:
     sort_column = getattr(User, order_by)
     if sort_order.lower() == "desc":
         sort_criteria = sort_column.desc()
-    
+
     else:
         sort_criteria = sort_column.asc()
 
@@ -74,7 +74,7 @@ def delete_user(user_id: int, db: Session, current_user: User) -> None:
         if not user:
             raise HTTPException(
                 status_code = status.HTTP_404_NOT_FOUND,
-                detail = f"User with user ID {user_id} not found" 
+                detail = f"User with user ID {user_id} not found"
             )
         if user.id == current_user.id:
             raise HTTPException(
@@ -109,7 +109,7 @@ def update_user(user_id: int, user_in: UserUpdate, db: Session, current_user: Us
         if not user:
             raise HTTPException(
                 status_code = status.HTTP_404_NOT_FOUND,
-                detail = f"User with user ID {user_id} not found" 
+                detail = f"User with user ID {user_id} not found"
             )
 
         if user_in.username is not None and user_in.username != user.username:

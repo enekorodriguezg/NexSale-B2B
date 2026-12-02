@@ -51,5 +51,5 @@ class OrderUpdate(BaseModel):
             raise ValueError("Invalid Croatian Tax ID (OIB)")
         return value
 
-   
+
 

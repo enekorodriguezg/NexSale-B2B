@@ -31,10 +31,10 @@ def create_report(order_id: int, format: str, db: Session, current_user: User):
             active_reports += 1
             current = active_reports
         logger.info(f"Generating report for order {order_id} (active: {current}/{MAX_CONCURRENT_REPORTS})")
-        try: 
+        try:
             stmt = select(Order).where(Order.id == order_id)
             order: Order = db.execute(stmt).scalar_one_or_none()
-            
+
             if not order:
                 raise HTTPException(
                     status_code = status.HTTP_404_NOT_FOUND,
@@ -46,7 +46,7 @@ def create_report(order_id: int, format: str, db: Session, current_user: User):
                     status_code = status.HTTP_403_FORBIDDEN,
                     detail = "You can only download the invoices of your own orders"
                 )
-            
+
             if format == "pdf":
                 file_bytes = _create_pdf_report(order = order)
             elif format == "rtf":
@@ -56,7 +56,7 @@ def create_report(order_id: int, format: str, db: Session, current_user: User):
                     status_code = status.HTTP_400_BAD_REQUEST,
                     detail = "Invalid report format"
                 )
-            
+
             file_bytes = bytes(file_bytes)
             signature = rsa_crypto.sign_data(file_bytes)
 

@@ -95,4 +95,4 @@ def delete_carrier(code: str) -> None:
         root.remove(element)
         _save_root(root = root)
 
-    
+

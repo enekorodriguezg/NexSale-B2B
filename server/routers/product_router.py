@@ -52,4 +52,3 @@ def get_product_prices(product_id: int, currencies: str, db: Session = Depends(g
 def get_stock_movements(product_id: int, db: Session = Depends(get_db), current_user: User = Depends(admin_or_warehouse)):
     return product_service.get_stock_movements(product_id = product_id, db = db)
 
-    

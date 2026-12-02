@@ -4,7 +4,7 @@ from pathlib import Path
 
 from server.core.config import SETTINGS_FILE
 
-### --------------------------------------------------###  
+### --------------------------------------------------###
 
 DEFAULT_SETTINGS = {
     "company": {
@@ -65,5 +65,5 @@ class AppSettings:
 app_settings = AppSettings(SETTINGS_FILE)
 
 
-    
+
 

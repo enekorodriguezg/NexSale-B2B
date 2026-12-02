@@ -41,6 +41,5 @@ def read_current_user(current_user: User = Depends(get_current_user)):
 @router.get("/admin-only")
 def admin_dashboard(user: User = Depends(admin_only)):
     return {"status": "ok", "user": user.username}
-    
-    
-             
+
+

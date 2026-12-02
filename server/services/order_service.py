@@ -16,7 +16,7 @@ from server.services import stock_movement_service
 def _get_order_by_id(order_id: int, db: Session) -> Order | None:
     stmt = select(Order).where(Order.id == order_id)
     return db.execute(stmt).scalar_one_or_none()
-    
+
 ### --------------------------------------------------###
 
 def create_order(db: Session, order_data: OrderCreate, user_id: int) -> Order:
@@ -146,7 +146,7 @@ def delete_order(order_id: int, db: Session) -> None:
                     timestamp = datetime.now(), product_id = product.id, change = item.quantity,
                     stock_after = product.stock, movement_type = StockMovementType.ORDER_DELETED, order_id = order.id
                 ))
-            
+
         db.delete(order)
         db.commit()
         stock_movement_service.append_movements(movements)
@@ -175,7 +175,7 @@ def update_order(order_id: int, order_in: OrderUpdate, db: Session, current_user
                 status_code = status.HTTP_403_FORBIDDEN,
                 detail = "You can only modify your own orders"
             )
-        
+
         movements: list[StockMovement] = []
 
         if order.status in (OrderStatus.CANCELLED, OrderStatus.COMPLETED):
@@ -199,7 +199,7 @@ def update_order(order_id: int, order_in: OrderUpdate, db: Session, current_user
                     movements.append(StockMovement(
                         timestamp = datetime.now(), product_id = product.id, change = item.quantity,
                         stock_after = product.stock, movement_type = StockMovementType.ORDER_CANCELLED, order_id = order.id
-                    ))                  
+                    ))
 
             order.status = order_in.status.value
 
@@ -218,7 +218,7 @@ def update_order(order_id: int, order_in: OrderUpdate, db: Session, current_user
             status_code = status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail = "An error occurred"
         ) from e
-        
+
 
 
 

@@ -66,7 +66,7 @@ class WarehouseRequestHandler(socketserver.StreamRequestHandler):
             self._send_line("ERR There are no stock movements yet")
             return
 
-        size = STOCK_MOVEMENT_FILE.stat().st_size  
+        size = STOCK_MOVEMENT_FILE.stat().st_size
         self._send_line(f"OK {size}")
 
         with open(STOCK_MOVEMENT_FILE, "rb") as file:

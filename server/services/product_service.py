@@ -35,14 +35,14 @@ def get_all_products(order_by: str, sort_order: str, category: str | None, db: S
     sort_column = getattr(Product, order_by)
     if sort_order.lower() == "desc":
         sort_criteria = sort_column.desc()
-    
+
     else:
         sort_criteria = sort_column.asc()
 
     stmt = select(Product)
     if category is not None:
         stmt = stmt.where(Product.category == category)
-        
+
     stmt = stmt.order_by(sort_criteria)
     return list(db.scalars(stmt).all())
 
@@ -56,7 +56,7 @@ def create_product(product_in: ProductCreate, db: Session) -> Product:
                 status_code = status.HTTP_400_BAD_REQUEST,
                 detail = f"Product with sku {product_in.sku} already exists"
             )
-        
+
         new_product: Product = Product(
             sku = product_in.sku,
             name = product_in.name,
@@ -87,7 +87,7 @@ def insert_image(product_id: int, image: bytes, content_type: str | None, db: Se
             status_code = status.HTTP_400_BAD_REQUEST,
             detail = "File format not supported"
         )
-    
+
     try:
         product = _get_product_by_id(product_id = product_id, db = db)
         if not product:
@@ -184,7 +184,7 @@ def delete_product(product_id: int, db: Session) -> None:
                 status_code = status.HTTP_404_NOT_FOUND,
                 detail = f"Product with product ID {product_id} not found"
             )
-        
+
         if product.order_items:
             raise HTTPException(
                 status_code = status.HTTP_409_CONFLICT,
@@ -197,7 +197,7 @@ def delete_product(product_id: int, db: Session) -> None:
     except HTTPException:
         db.rollback()
         raise
-    
+
     except Exception as e:
         db.rollback()
         raise HTTPException(
@@ -243,4 +243,4 @@ def get_stock_movements(product_id: int, db: Session) -> list[StockMovement]:
             detail = f"Product with ID {product_id} not found"
         )
     return stock_movement_service.read_movements(product_id = product_id)
-    
+

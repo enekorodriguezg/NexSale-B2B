@@ -93,7 +93,7 @@ def main() -> int:
         except (OSError, RuntimeError) as e:
             print(f"Error: {e}", file = sys.stderr)
             return 1
-        
+
         return 0
 
     print(__doc__)
