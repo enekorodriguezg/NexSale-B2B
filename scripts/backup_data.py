@@ -5,8 +5,9 @@ It is started by the API (process A) through POST /backups, but it can also be r
 
 Exit codes:
     0 -> backup created (its file name is printed on stdout)
-    1 -> there are no data files to back up
-    2 -> the backup file could not be written
+    3 -> there are no data files to back up
+    4 -> the backup file could not be written
+    1 -> unexpected error (Python exits with 1 on an uncaught exception)
 """
 
 import sys
@@ -18,8 +19,8 @@ from server.core.config import SUPPLIERS_JSON_FILE, CARRIERS_XML_FILE, SETTINGS_
 ### --------------------------------------------------###
 
 EXIT_OK = 0
-EXIT_NOTHING_TO_BACKUP = 1
-EXIT_WRITE_ERROR = 2
+EXIT_NOTHING_TO_BACKUP = 3
+EXIT_WRITE_ERROR = 4
 
 FILES_TO_BACKUP = [SUPPLIERS_JSON_FILE, CARRIERS_XML_FILE, SETTINGS_FILE]
 

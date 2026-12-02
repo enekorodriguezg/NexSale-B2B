@@ -5,10 +5,10 @@ from server.core.app_settings import app_settings
 ### --------------------------------------------------###
 
 class ProductBase(BaseModel):
-    sku: str = Field(min_length = 1)
-    name: str = Field(min_length = 1)
-    description: str | None = None
-    category: str
+    sku: str = Field(min_length = 1, max_length = 50)
+    name: str = Field(min_length = 1, max_length = 50)
+    description: str = Field(default = "", max_length = 100)
+    category: str = Field(min_length = 1, max_length = 50)
     base_price: float = Field(ge = 0.0)
     stock: int = Field(ge = 0)
 
@@ -36,9 +36,9 @@ class ProductResponse(ProductBase):
         return "IN_STOCK"
 
 class ProductUpdate(BaseModel):
-    sku: str | None = Field(default = None, min_length = 1)
-    name: str | None = Field(default = None, min_length = 1)
-    description: str | None = None
-    category: str | None = None
+    sku: str = Field(min_length = 1, max_length = 50)
+    name: str = Field(min_length = 1, max_length = 50)
+    description: str = Field(default = "", max_length = 100)
+    category: str = Field(min_length = 1, max_length = 50)
     base_price: float | None = Field(default = None, ge = 0.0)
     stock: int | None = Field(default = None, ge = 0)

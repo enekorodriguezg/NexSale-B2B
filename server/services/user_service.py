@@ -126,7 +126,7 @@ def update_user(user_id: int, user_in: UserUpdate, db: Session, current_user: Us
                     status_code = status.HTTP_409_CONFLICT,
                     detail = "You can not change your own role"
                 )
-            user.role = user_in.role
+            user.role = user_in.role.value
 
         if user_in.is_active is not None:
             if user.id == current_user.id and not user_in.is_active:

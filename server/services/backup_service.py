@@ -12,8 +12,8 @@ BACKUP_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "backup_data.p
 BACKUP_TIMEOUT_SECONDS = 60
 
 ERRORS_BY_EXIT_CODE = {
-    1: (status.HTTP_409_CONFLICT, "There are no data files to back up"),
-    2: (status.HTTP_500_INTERNAL_SERVER_ERROR, "The backup file could not be written"),
+    3: (status.HTTP_409_CONFLICT, "There are no data files to back up"),
+    4: (status.HTTP_500_INTERNAL_SERVER_ERROR, "The backup file could not be written"),
 }
 
 ### --------------------------------------------------###

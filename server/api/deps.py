@@ -56,7 +56,7 @@ class RoleChecker:
          if current_user.role not in self.allowed_roles:
             raise HTTPException(
                 status_code = status.HTTP_403_FORBIDDEN,
-                detail = "Opperation not allowed"
+                detail = "Operation not allowed"
             )
          return current_user
              

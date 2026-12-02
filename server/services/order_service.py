@@ -42,7 +42,7 @@ def create_order(db: Session, order_data: OrderCreate, user_id: int) -> Order:
                 raise HTTPException(
                     status_code = status.HTTP_400_BAD_REQUEST,
                     detail = (
-                        f"Insufficient stock for '{product.name}' ID: {product.id}"
+                        f"Insufficient stock for '{product.name}' (ID: {product.id}). "
                         f"Available: {product.stock}, requested: {item.quantity}"
                     )
                 )
