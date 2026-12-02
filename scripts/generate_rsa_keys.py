@@ -10,6 +10,8 @@ from server.core.config import RSA_KEYS_DIR, RSA_PRIVATE_KEY_FILE, RSA_PUBLIC_KE
 
 KEY_SIZE = 2048
 
+### --------------------------------------------------###
+
 def generate_keys() -> None:
     if RSA_PRIVATE_KEY_FILE.exists():
         print(f"[!] {RSA_PRIVATE_KEY_FILE} already exists. Delete it first if you really want new keys.")

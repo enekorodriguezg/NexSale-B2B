@@ -7,7 +7,6 @@ class ConvertedPrice(BaseModel):
     rate: float
     price: float
 
-
 class ProductPrices(BaseModel):
     product_id: int
     name: str

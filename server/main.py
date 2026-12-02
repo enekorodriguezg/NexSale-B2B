@@ -1,5 +1,6 @@
-from fastapi import FastAPI
 import logging
+
+from fastapi import FastAPI
 
 from .routers import order_router, product_router, auth_router, user_router, settings_router, security_router, supplier_router, carrier_router, backup_router, vat_router
 from .database import Base, engine
@@ -29,6 +30,7 @@ app.include_router(carrier_router.router)
 app.include_router(backup_router.router)
 app.include_router(vat_router.router)
 
+### --------------------------------------------------###
 
 @app.get("/health", tags = ["health"])
 def health_check():

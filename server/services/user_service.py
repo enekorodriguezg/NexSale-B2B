@@ -102,7 +102,6 @@ def delete_user(user_id: int, db: Session, current_user: User) -> None:
             detail = "An error occurred while creating the user"
         ) from e
 
-
 def update_user(user_id: int, user_in: UserUpdate, db: Session, current_user: User) -> User:
     try:
         user = _get_user_by_id(user_id = user_id, db = db)

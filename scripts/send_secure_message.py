@@ -21,12 +21,12 @@ BASE_URL = os.getenv("NEXSALE_URL", "http://localhost")
 ADMIN_USER = "admin"
 ADMIN_PASSWORD = "admin"
 
+### --------------------------------------------------###
 
 def get_json(url: str, data: bytes | None = None, headers: dict | None = None) -> dict:
     request = urllib.request.Request(url, data = data, headers = headers or {})
     with urllib.request.urlopen(request) as response:
         return json.load(response)
-
 
 def main(message: str) -> None:
     #1. Download the server public key (anyone can do this)
@@ -53,7 +53,6 @@ def main(message: str) -> None:
         headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
     )
     print(f"[3] Server decrypted it as: {result['plain_text']}")
-
 
 if __name__ == "__main__":
     main(sys.argv[1] if len(sys.argv) > 1 else "HR1210010051863000160")

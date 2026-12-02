@@ -11,6 +11,8 @@ from .config import AES_KEY
 NONCE_SIZE = 12
 _aesgcm = AESGCM(AES_KEY)
 
+### --------------------------------------------------###
+
 def encrypt_text(plain_text: str) -> str:
     nonce = os.urandom(NONCE_SIZE)
     ciphertext = _aesgcm.encrypt(nonce, plain_text.encode("utf-8"), None)

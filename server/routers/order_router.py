@@ -11,6 +11,8 @@ from server.api.deps import admin_only, admin_or_commercial, all_roles
 
 router = APIRouter(prefix = "/orders", tags = ["Orders"])
 
+### --------------------------------------------------###
+
 @router.post("", response_model = OrderResponse, status_code = status.HTTP_201_CREATED)
 def create_order(order_in: OrderCreate, db: Session = Depends(get_db), current_user: User = Depends(admin_or_commercial)):
     created_order: Order = order_service.create_order(db = db, order_data = order_in, user_id = current_user.id)
@@ -41,5 +43,3 @@ def create_report(order_id: int, format: str = "pdf", db: Session = Depends(get_
                  "X-Signature": signature}
 
     )
-
-

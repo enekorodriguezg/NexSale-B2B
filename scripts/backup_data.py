@@ -46,7 +46,5 @@ def main() -> int:
     print(backup_file.name)
     return EXIT_OK
 
-
-
 if __name__ == "__main__":
     sys.exit(main())

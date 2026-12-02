@@ -13,6 +13,8 @@ from server.schemas.stock_movement_schema import StockMovement
 
 router = APIRouter(prefix = "/products", tags = ["Products"])
 
+### --------------------------------------------------###
+
 @router.get("", response_model = list[ProductResponse], status_code = status.HTTP_200_OK)
 def get_products(order_by: str = "id", sort_order: str = "asc", category: str | None = None, db: Session = Depends(get_db), current_user: User = Depends(all_roles)):
     products: list[Product] = product_service.get_all_products(order_by = order_by, sort_order = sort_order, category = category, db = db)
@@ -51,4 +53,3 @@ def get_product_prices(product_id: int, currencies: str, db: Session = Depends(g
 @router.get("/{product_id}/movements", response_model = list[StockMovement], status_code = status.HTTP_200_OK)
 def get_stock_movements(product_id: int, db: Session = Depends(get_db), current_user: User = Depends(admin_or_warehouse)):
     return product_service.get_stock_movements(product_id = product_id, db = db)
-

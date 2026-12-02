@@ -1,8 +1,9 @@
 import secrets
 import hashlib
-import jwt
 from datetime import datetime, timezone, timedelta
 import string
+
+import jwt
 
 from .config import ACCESS_TOKEN_EXPIRE_MINUTES, SECRET_KEY, ALGORITHM
 
@@ -17,6 +18,8 @@ def _generate_salt(user_id: int) -> str:
 
 def _hash_password(plain_password: str, salt: str, pepper: str) -> str:
     return hashlib.sha256((plain_password + salt + pepper).encode("utf-8")).hexdigest()
+
+### --------------------------------------------------###
 
 def generate_hashed_password(plain_password: str, user_id: int) -> str:
     salt = _generate_salt(user_id = user_id)

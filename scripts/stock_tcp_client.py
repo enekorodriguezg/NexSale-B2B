@@ -9,7 +9,6 @@ Usage:
 Server address: NEXSALE_TCP_HOST (default localhost) and NEXSALE_TCP_PORT (default 9000).
 """
 
-
 import os
 import socket
 import struct
@@ -27,6 +26,8 @@ TIMEOUT_SECONDS = 10
 def _read_line(sock_file) -> str:
     return sock_file.readline().decode("utf-8").strip()
 
+### --------------------------------------------------###
+
 def ask_stock(sku: str) -> int:
     with socket.create_connection((HOST, PORT), timeout = TIMEOUT_SECONDS) as sock:
         sock.sendall(f"STOCK {sku}\n".encode("utf-8"))
@@ -38,7 +39,6 @@ def ask_stock(sku: str) -> int:
         raise RuntimeError(value)
 
     return int(value)
-
 
 def download_log(output_file: str) -> int:
     with socket.create_connection((HOST, PORT), timeout = TIMEOUT_SECONDS) as sock:
@@ -63,14 +63,12 @@ def download_log(output_file: str) -> int:
             print()
     return size
 
-
 def describe_log(file_name: str) -> str:
     with open(file_name, "rb") as file:
         magic, version, record_size = struct.unpack("<4sHH", file.read(8))
         records = (os.path.getsize(file_name) - 8) // record_size
 
     return f"Format {magic.decode()} v{version}: {records} stock movements of {record_size} bytes"
-
 
 def main() -> int:
     if len(sys.argv) >= 3 and sys.argv[1] == "stock":
@@ -99,8 +97,5 @@ def main() -> int:
     print(__doc__)
     return 2
 
-
 if __name__ == "__main__":
     sys.exit(main())
-
-

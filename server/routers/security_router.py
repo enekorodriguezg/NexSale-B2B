@@ -9,6 +9,8 @@ from server.api.deps import admin_only, get_current_user
 
 router = APIRouter(prefix = "/security", tags = ["Security"])
 
+### --------------------------------------------------###
+
 @router.get("/public-key", response_model = PublicKeyResponse, status_code = status.HTTP_200_OK)
 def get_public_key() -> PublicKeyResponse:
     return security_service.get_public_key()

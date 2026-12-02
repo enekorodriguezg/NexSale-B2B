@@ -44,7 +44,6 @@ def ask_stock(sku: str) -> int:
 
     return int(value)
 
-
 def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
@@ -56,7 +55,6 @@ def main() -> int:
         print(f"Error: {e}", file = sys.stderr)
         return 1
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

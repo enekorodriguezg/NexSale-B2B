@@ -8,14 +8,11 @@ class ProductSummary(BaseModel):
     sku:str
     model_config = ConfigDict(from_attributes=True)
 
-
 class OrderItemBase(BaseModel):
     quantity: int = Field(ge=1, description = "Quantity must be at least 1")
 
-
 class OrderItemCreate(OrderItemBase):
     product_id: int = Field(ge=1, description = "Reference to the product")
-
 
 class OrderItemResponse(OrderItemBase):
     id: int
@@ -28,4 +25,3 @@ class OrderItemResponse(OrderItemBase):
     @property
     def total_price(self) -> float:
         return round(self.quantity*self.unit_price,2)
-

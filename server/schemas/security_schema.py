@@ -5,7 +5,6 @@ from pydantic import BaseModel, Field
 class PublicKeyResponse(BaseModel):
     public_key_pem: str
 
-
 class EncryptedMessage(BaseModel):
     ciphertext: str = Field(min_length = 1)
 

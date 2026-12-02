@@ -14,7 +14,6 @@ class ProductBase(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-
 class ProductCreate(ProductBase):
     pass
 

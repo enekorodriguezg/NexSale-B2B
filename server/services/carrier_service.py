@@ -74,7 +74,6 @@ def create_carrier(carrier: dict) -> dict:
         _save_root(root = root)
         return _element_to_dict(carrier = element)
 
-
 def update_carrier(code: str, changes: dict) -> dict:
     with _xml_lock:
         root = _load_root()
@@ -94,5 +93,3 @@ def delete_carrier(code: str) -> None:
         element = _find_element(root = root, code = code)
         root.remove(element)
         _save_root(root = root)
-
-

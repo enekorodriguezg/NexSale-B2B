@@ -8,8 +8,6 @@ Usage (from inside the API container, talking to Apache):
 User: NEXSALE_USER / NEXSALE_PASSWORD (default user_com / user_com).
 """
 
-### --------------------------------------------------###
-
 import os
 import sys
 
@@ -35,13 +33,13 @@ def _error_detail(response: httpx.Response) -> str:
 
     return str(detail)
 
+### --------------------------------------------------###
 
 def login(client: httpx.Client) -> None:
     response = client.post("/auth/login", data = {"username": USERNAME, "password": PASSWORD})
     response.raise_for_status()
     token = response.json()["access_token"]
     client.headers["Authorization"] = f"Bearer {token}"
-
 
 def list_products(client: httpx.Client) -> None:
     response = client.get("/products", params = {"order_by": "name"})
@@ -50,13 +48,11 @@ def list_products(client: httpx.Client) -> None:
     for product in response.json():
         print(f"{product['id']:>4} {product['sku']:<12} {product['name']:<30} {product['base_price']:>10.2f} {product['stock']:>6}")
 
-
 def list_orders(client: httpx.Client) -> None:
     response = client.get("/orders", params = {"order_by": "id", "sort_order": "desc"})
     response.raise_for_status()
     for order in response.json():
         print(f"#{order['id']:<4} {order['customer_name']:<30} {order['status']:<10} {order['order_price']:>10.2f}")
-
 
 def create_order(client: httpx.Client, tax_id: str, customer: str, item_args: list[str]) -> None:
     items = []
@@ -68,8 +64,6 @@ def create_order(client: httpx.Client, tax_id: str, customer: str, item_args: li
     response.raise_for_status()
     order = response.json()
     print(f"Order #{order['id']} created for {order['customer_name']}: {order['order_price']:.2f}")
-
-
 
 def main() -> int:
     if len(sys.argv) < 2 or sys.argv[1] not in ("products", "orders", "order") or (sys.argv[1] == "order" and len(sys.argv) < 5):
@@ -95,8 +89,6 @@ def main() -> int:
         return 1
 
     return 0
-
-
 
 if __name__ == "__main__":
     sys.exit(main())

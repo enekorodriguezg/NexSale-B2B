@@ -47,7 +47,6 @@ class WarehouseRequestHandler(socketserver.StreamRequestHandler):
         else:
             self._send_line("ERR Unknown command. Use: STOCK <sku> | LOG")
 
-
     def _send_line(self, text: str) -> None:
         self.wfile.write(f"{text}\n".encode("utf-8"))
 
@@ -59,7 +58,6 @@ class WarehouseRequestHandler(socketserver.StreamRequestHandler):
             self._send_line(f"ERR Product with sku {sku} not found")
         else:
             self._send_line(f"OK {product.stock}")
-
 
     def _send_log(self) -> None:
         if not STOCK_MOVEMENT_FILE.exists():
@@ -78,12 +76,9 @@ class WarehouseRequestHandler(socketserver.StreamRequestHandler):
                 self.wfile.write(chunk)
                 remaining -= len(chunk)
 
-
 class WarehouseServer(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
     daemon_threads = True
-
-
 
 if __name__ == "__main__":
     with WarehouseServer((HOST, PORT), WarehouseRequestHandler) as server:

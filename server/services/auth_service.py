@@ -16,4 +16,3 @@ def login(db: Session, username: str, plain_password: str) -> User | None:
         return None
 
     return user
-

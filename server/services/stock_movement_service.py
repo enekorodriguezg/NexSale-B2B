@@ -42,6 +42,8 @@ def _unpack(data: bytes) -> StockMovement:
         order_id = order_id or None
     )
 
+### --------------------------------------------------###
+
 def append_movements(movements: list[StockMovement]) -> None:
     if not movements:
         return
@@ -57,7 +59,6 @@ def append_movements(movements: list[StockMovement]) -> None:
 
     except OSError as e:
         logger.error("Could not write the stock movements log: %s", e)
-
 
 def read_movements(product_id: int | None = None) -> list[StockMovement]:
     with _file_lock:

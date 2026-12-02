@@ -17,4 +17,3 @@ class StockMovement(BaseModel):
     @field_serializer("movement_type")
     def show_type_name(self, movement_type: StockMovementType) -> str:
         return movement_type.name
-

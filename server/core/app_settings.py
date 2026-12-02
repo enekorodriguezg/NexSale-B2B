@@ -16,6 +16,8 @@ DEFAULT_SETTINGS = {
     }
 }
 
+### --------------------------------------------------###
+
 class AppSettings:
 
     def __init__(self, path: Path):
@@ -40,6 +42,7 @@ class AppSettings:
     @property
     def company_name(self) -> str:
         return self._config.get("company", "name")
+
     @property
     def currency(self) -> str:
         return self._config.get("company", "currency")
@@ -61,9 +64,6 @@ class AppSettings:
 
             self._save_to_file()
 
+### --------------------------------------------------###
 
 app_settings = AppSettings(SETTINGS_FILE)
-
-
-
-

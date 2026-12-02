@@ -36,7 +36,6 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(default = True, nullable = False)
     orders: Mapped[list["Order"]] = relationship("Order", back_populates = "user") #Relationship to order
 
-
 class Product(Base):
 
     __tablename__ = "products"
@@ -59,8 +58,6 @@ class Product(Base):
 
     def increase_stock(self, quantity: int) -> None:
         self.stock += quantity
-
-
 
 class Order(Base):
 
@@ -85,8 +82,6 @@ class Order(Base):
 
     def get_num_of_items(self) -> int:
         return sum(item.quantity for item in self.items)
-
-
 
 class OrderItem(Base):
 

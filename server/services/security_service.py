@@ -23,4 +23,3 @@ def decrypt_message(message: EncryptedMessage) -> DecryptedMessage:
 
 def verify_document(document: bytes, signature: str) -> SignatureVerification:
     return SignatureVerification(valid = rsa_crypto.verify_signature(data = document, signature_b64 = signature))
-

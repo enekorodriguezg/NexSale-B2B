@@ -17,6 +17,8 @@ from server.constants import StockMovementType
 
 logger = logging.getLogger("nexsale.products")
 
+### --------------------------------------------------###
+
 def _get_product_by_id(product_id: int, db: Session) -> Product | None:
     stmt = select(Product).where(Product.id == product_id)
     return db.execute(stmt).scalar_one_or_none()
@@ -243,4 +245,3 @@ def get_stock_movements(product_id: int, db: Session) -> list[StockMovement]:
             detail = f"Product with ID {product_id} not found"
         )
     return stock_movement_service.read_movements(product_id = product_id)
-

@@ -6,12 +6,15 @@ from server.core.security import generate_hashed_password, verify_password
 from server.database import SessionLocal
 from server.models import User
 
+### --------------------------------------------------###
+
 USERS_TO_SEED = [
     {"username": "admin", "plain_password": "admin", "role": "admin"},
     {"username": "user_com", "plain_password": "user_com", "role": "commercial"},
     {"username": "user_ware", "plain_password": "user_ware", "role": "warehouse"},
 ]
 
+### --------------------------------------------------###
 
 def seed_database():
     db = SessionLocal()
@@ -49,7 +52,6 @@ def seed_database():
         print(f"[!] Error while seeding: {e}")
     finally:
         db.close()
-
 
 if __name__ == "__main__":
     seed_database()

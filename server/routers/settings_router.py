@@ -9,6 +9,8 @@ from server.api.deps import admin_only
 
 router = APIRouter(prefix = "/settings", tags = ["Settings"])
 
+### --------------------------------------------------###
+
 @router.get("", response_model = SettingsResponse, status_code = status.HTTP_200_OK)
 def get_settings(current_user: User = Depends(admin_only)) -> SettingsResponse:
     return settings_service.get_settings()
@@ -16,4 +18,3 @@ def get_settings(current_user: User = Depends(admin_only)) -> SettingsResponse:
 @router.put("", response_model = SettingsResponse, status_code = status.HTTP_200_OK)
 def update_settings(settings_in: SettingsUpdate, current_user: User = Depends(admin_only)) -> SettingsResponse:
     return settings_service.update_settings(settings_in = settings_in)
-

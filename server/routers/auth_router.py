@@ -13,6 +13,8 @@ from server.api.deps import get_current_user, admin_only
 
 router = APIRouter(prefix = "/auth", tags = ["Auth"])
 
+### --------------------------------------------------###
+
 @router.post("/login", response_model = Token, status_code = status.HTTP_200_OK)
 def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
     username: str = form_data.username
@@ -33,13 +35,11 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
 @router.get("/me")
 def read_current_user(current_user: User = Depends(get_current_user)):
     return {
-      "id": current_user.id,
-      "username": current_user.username,
-      "role": current_user.role,
-  }
+        "id": current_user.id,
+        "username": current_user.username,
+        "role": current_user.role,
+    }
 
 @router.get("/admin-only")
 def admin_dashboard(user: User = Depends(admin_only)):
     return {"status": "ok", "user": user.username}
-
-

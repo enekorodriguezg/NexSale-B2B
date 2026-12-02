@@ -36,6 +36,7 @@ def _stock_answer(sku: str) -> str:
 
     return f"OK {product.stock}"
 
+### --------------------------------------------------###
 
 class WarehouseUDPHandler(socketserver.BaseRequestHandler):
 
@@ -55,7 +56,6 @@ class WarehouseUDPHandler(socketserver.BaseRequestHandler):
 class WarehouseUDPServer(socketserver.ThreadingUDPServer):
     allow_reuse_address = True
     daemon_threads = True
-
 
 if __name__ == "__main__":
     with WarehouseUDPServer((HOST, PORT), WarehouseUDPHandler) as server:

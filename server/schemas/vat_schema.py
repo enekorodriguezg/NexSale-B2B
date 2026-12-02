@@ -13,7 +13,6 @@ class VatCheckResult(BaseModel):
     address: str | None = None
     request_date: date
 
-
 class VatBatchRequest(BaseModel):
     vat_numbers: list[str] = Field(min_length = 3, max_length = 20)
 
@@ -26,19 +25,13 @@ class VatBatchRequest(BaseModel):
                 raise ValueError(f"Invalid VAT number: {vat}. Use the country code + number, e.g. HR81793146560")
         return normalized
 
-
 class VatBatchItem(BaseModel):
     vat: str
     result: VatCheckResult | None = None
     error: str | None = None
-
 
 class VatBatchResult(BaseModel):
     mode: str
     workers: int
     elapsed_seconds: float
     results: list[VatBatchItem]
-
-
-
-

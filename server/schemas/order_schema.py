@@ -17,7 +17,6 @@ class OrderBase(BaseModel):
             raise ValueError("Invalid Croatian Tax ID (OIB)")
         return value
 
-
 class OrderCreate(OrderBase):
     items: list[OrderItemCreate]
 
@@ -50,6 +49,3 @@ class OrderUpdate(BaseModel):
         if value is not None and not oib.is_valid(value):
             raise ValueError("Invalid Croatian Tax ID (OIB)")
         return value
-
-
-

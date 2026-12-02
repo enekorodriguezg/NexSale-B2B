@@ -1,12 +1,12 @@
 from functools import lru_cache
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from zeep import Client
 from fastapi import HTTPException, status
 from requests.exceptions import RequestException
 from zeep.exceptions import Fault, TransportError
 from zeep.transports import Transport
-from concurrent.futures import ThreadPoolExecutor
 
 from server.schemas.vat_schema import VatCheckResult, VatBatchItem, VatBatchResult
 
@@ -24,11 +24,20 @@ def _get_client() -> Client:
     transport = Transport(timeout = CONNECTION_TIMEOUT_SECONDS, operation_timeout = OPERATION_TIMEOUT_SECONDS)
     return Client(VIES_WSDL_URL, transport = transport)
 
-
 def _clean(value: str | None) -> str | None:
     if value is None or value.strip() in ("", "---"):
         return None
     return value.strip()
+
+def _check_one(vat: str) -> VatBatchItem:
+    try:
+        result = check_vat(country_code = vat[:2], vat_number = vat[2:])
+        return VatBatchItem(vat = vat, result = result)
+
+    except HTTPException as e:
+        return VatBatchItem(vat = vat, error = e.detail)
+
+### --------------------------------------------------###
 
 def check_vat(country_code: str, vat_number: str) -> VatCheckResult:
     try:
@@ -62,15 +71,6 @@ def check_vat(country_code: str, vat_number: str) -> VatCheckResult:
         address = _clean(response.address),
         request_date = response.requestDate
     )
-
-def _check_one(vat: str) -> VatBatchItem:
-    try:
-        result = check_vat(country_code = vat[:2], vat_number = vat[2:])
-        return VatBatchItem(vat = vat, result = result)
-
-    except HTTPException as e:
-        return VatBatchItem(vat = vat, error = e.detail)
-
 
 def check_vat_batch(vat_numbers: list[str], parallel: bool) -> VatBatchResult:
     start = time.perf_counter()

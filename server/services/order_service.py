@@ -94,7 +94,6 @@ def create_order(db: Session, order_data: OrderCreate, user_id: int) -> Order:
             detail = "An unexpected error occurred while processing the order"
         ) from e
 
-
 def get_orders(order_by: str, sort_order: str, customer: str | None, db: Session, current_user: User) -> list[Order]:
 
     allowed_columns: list[str] = ["id", "base_total", "created_at", "status"]
@@ -124,7 +123,6 @@ def get_orders(order_by: str, sort_order: str, customer: str | None, db: Session
     orders: list[Order] = list(db.scalars(stmt).all())
 
     return orders
-
 
 def delete_order(order_id: int, db: Session) -> None:
     try:
@@ -218,9 +216,3 @@ def update_order(order_id: int, order_in: OrderUpdate, db: Session, current_user
             status_code = status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail = "An error occurred"
         ) from e
-
-
-
-
-
-
