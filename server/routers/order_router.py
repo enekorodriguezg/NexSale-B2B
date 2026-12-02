@@ -32,8 +32,8 @@ def update_order(order_id: int, order_in: OrderUpdate, db: Session = Depends(get
     return order
 
 @router.get("/{order_id}/report", status_code = status.HTTP_200_OK)
-def create_report(order_id: int, format: str = "pdf", db: Session = Depends(get_db)):
-    file_bytes, media_type, file_extension, signature = report_service.create_report(order_id = order_id, format = format, db = db)
+def create_report(order_id: int, format: str = "pdf", db: Session = Depends(get_db), current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.WAREHOUSE, UserRole.COMMERCIAL]))):
+    file_bytes, media_type, file_extension, signature = report_service.create_report(order_id = order_id, format = format, db = db, current_user = current_user)
 
     return Response(
         content = file_bytes,

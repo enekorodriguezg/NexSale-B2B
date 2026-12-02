@@ -4,10 +4,12 @@ from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 from fpdf import FPDF
 import logging
+import unicodedata
 
-from server.models import Order
+from server.models import Order, User
 from server.core.app_settings import app_settings
 from server.core import rsa_crypto
+from server.constants import UserRole
 
 ### --------------------------------------------------###
 
@@ -19,7 +21,7 @@ report_semaphore = threading.Semaphore(MAX_CONCURRENT_REPORTS)
 active_reports = 0
 active_reports_lock = threading.Lock()
 
-def create_report(order_id: int, format: str, db: Session):
+def create_report(order_id: int, format: str, db: Session, current_user: User):
     global active_reports
     media_type: str = f"application/{format}"
     file_extension: str = format
@@ -37,6 +39,12 @@ def create_report(order_id: int, format: str, db: Session):
                 raise HTTPException(
                     status_code = status.HTTP_404_NOT_FOUND,
                     detail = f"Order with ID {order_id} not found"
+                )
+
+            if current_user.role == UserRole.COMMERCIAL and order.user_id != current_user.id:
+                raise HTTPException(
+                    status_code = status.HTTP_403_FORBIDDEN,
+                    detail = "You can only download the invoices of your own orders"
                 )
             
             if format == "pdf":
@@ -67,71 +75,93 @@ def create_report(order_id: int, format: str, db: Session):
             with active_reports_lock:
                 active_reports -= 1
 
+def _pdf_text(text: str) -> str:
+    """The built-in PDF fonts only support Latin-1: turn letters like č, ć, š, ž, đ into c, c, s, z, d."""
+    text = text.replace("đ", "d").replace("Đ", "D")
+    text = unicodedata.normalize("NFKD", text)
+    return text.encode("latin-1", errors = "ignore").decode("latin-1")
+
+
+def _rtf_text(text: str) -> str:
+    """Escapes RTF control characters and writes non-ASCII letters as RTF Unicode codes (\\uN?)."""
+    result = []
+    for char in text:
+        if char in "\\{}":
+            result.append("\\" + char)
+        elif ord(char) > 127:
+            result.append(f"\\u{ord(char)}?")
+        else:
+            result.append(char)
+    return "".join(result)
+
+
 def create_pdf_report(order: Order) -> bytearray:
+    currency = app_settings.currency
     pdf = FPDF()
     pdf.add_page()
 
+    #Master: company and order data
     pdf.set_font("helvetica", "B", 12)
-    pdf.cell(0, 8, app_settings.company_name, new_x="LMARGIN", new_y="NEXT")
-
+    pdf.cell(0, 8, _pdf_text(app_settings.company_name), new_x = "LMARGIN", new_y = "NEXT")
     pdf.set_font("helvetica", "B", 16)
-    pdf.cell(0, 10, f"Order Invoice #Order ID: {order.id}", new_x="LMARGIN", new_y="NEXT", align="C")
-    pdf.ln(5) 
-    
-    pdf.set_font("helvetica", "", 12)
-    pdf.cell(0, 8, f"Customer ID: {order.user_id}", new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(10)
+    pdf.cell(0, 12, f"Invoice - Order #{order.id}", new_x = "LMARGIN", new_y = "NEXT", align = "C")
 
+    pdf.set_font("helvetica", "", 11)
+    pdf.cell(0, 7, f"Date: {order.created_at:%d/%m/%Y %H:%M}", new_x = "LMARGIN", new_y = "NEXT")
+    pdf.cell(0, 7, _pdf_text(f"Customer: {order.customer_name}"), new_x = "LMARGIN", new_y = "NEXT")
+    pdf.cell(0, 7, f"Tax ID (OIB): {order.customer_tax_id}", new_x = "LMARGIN", new_y = "NEXT")
+    pdf.cell(0, 7, f"Status: {order.status}", new_x = "LMARGIN", new_y = "NEXT")
+    pdf.ln(6)
+
+    #Detail: one row per order item, with the data of its product
+    pdf.set_font("helvetica", "B", 11)
+    pdf.cell(30, 9, "SKU", border = 1)
+    pdf.cell(70, 9, "Product", border = 1)
+    pdf.cell(20, 9, "Qty", border = 1, align = "R")
+    pdf.cell(35, 9, "Unit price", border = 1, align = "R")
+    pdf.cell(0, 9, "Subtotal", border = 1, align = "R", new_x = "LMARGIN", new_y = "NEXT")
+
+    pdf.set_font("helvetica", "", 11)
+    for item in order.items:
+        pdf.cell(30, 9, _pdf_text(item.product.sku), border = 1)
+        pdf.cell(70, 9, _pdf_text(item.product.name), border = 1)
+        pdf.cell(20, 9, str(item.quantity), border = 1, align = "R")
+        pdf.cell(35, 9, f"{item.unit_price:.2f}", border = 1, align = "R")
+        pdf.cell(0, 9, f"{item.calculate_subtotal():.2f}", border = 1, align = "R", new_x = "LMARGIN", new_y = "NEXT")
+
+    pdf.ln(4)
     pdf.set_font("helvetica", "B", 12)
-    pdf.cell(40, 10, "Product ID", border=1)
-    pdf.cell(40, 10, "Quantity", border=1)
-    pdf.cell(40, 10, "Unit Price", border=1)
-    pdf.cell(0, 10, "Subtotal", border=1, new_x="LMARGIN", new_y="NEXT")
-    
-    pdf.set_font("helvetica", "", 12)
-    total_amount = 0.0
-    
-    for item in order.items: 
-        subtotal = item.quantity * item.unit_price
-        total_amount += subtotal
-        
-        pdf.cell(40, 10, str(item.product_id), border=1)
-        pdf.cell(40, 10, str(item.quantity), border=1)
-        pdf.cell(40, 10, f"{item.unit_price:.2f}", border=1)
-        pdf.cell(0, 10, f"{subtotal:.2f}", border=1, new_x="LMARGIN", new_y="NEXT")
-        
-    pdf.ln(5)
-    pdf.set_font("helvetica", "B", 12)
-    pdf.cell(120, 10, "Order Total:", align="R")
-    pdf.cell(0, 10, f"{total_amount:.2f}", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(0, 10, f"{total_amount:.2f} {app_settings.currency}", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(155, 8, f"Units: {order.get_num_of_items()}    Total:", align = "R")
+    pdf.cell(0, 8, f"{order.base_total:.2f} {currency}", align = "R", new_x = "LMARGIN", new_y = "NEXT")
 
     return pdf.output()
 
-def create_rtf_report(order: Order):
-    rtf_lines = [
-            r"{\rtf1\ansi\ansicpg1252\deff0\nouicompat\deflang1033{\fonttbl{\f0\fnil\fcharset0 Helvetica;}}",
-            r"\f0\fs24\pard",
-            rf"{{\b {app_settings.company_name}\par}}",
-            rf"{{\b Order Invoice #{order.id}\par}}",
-            rf"Customer ID: {order.user_id}\par",
-            r"\par",
-            r"{\b Product ID \tab Quantity \tab Unit Price \tab Subtotal\par}",
-        ]
-        
-    total_amount = 0.0
-        
-    for item in order.items:
-        subtotal = item.quantity * item.unit_price
-        total_amount += subtotal
-        line = rf"{item.product_id} \tab {item.quantity} \tab {item.unit_price:.2f} \tab {subtotal:.2f}\par"
-        rtf_lines.append(line)
-        
-    rtf_lines.append(r"\par")
-    rtf_lines.append(rf"{{\b Order Total: {total_amount:.2f} {app_settings.currency}\par}}")
-    rtf_lines.append(r"}")
-    rtf_content = "\n".join(rtf_lines)
 
-    return rtf_content.encode("utf-8")
+def create_rtf_report(order: Order) -> bytes:
+    currency = app_settings.currency
+    rtf_lines = [
+        r"{\rtf1\ansi\ansicpg1252\deff0{\fonttbl{\f0\fswiss Helvetica;}}",
+        r"\f0\fs22\pard",
+        rf"{{\b {_rtf_text(app_settings.company_name)}\par}}",
+        rf"{{\b\fs32 Invoice - Order #{order.id}\par}}",
+        rf"Date: {order.created_at:%d/%m/%Y %H:%M}\par",
+        rf"Customer: {_rtf_text(order.customer_name)}\par",
+        rf"Tax ID (OIB): {order.customer_tax_id}\par",
+        rf"Status: {order.status}\par",
+        r"\par",
+        r"{\b SKU \tab Product \tab Qty \tab Unit price \tab Subtotal\par}",
+    ]
+
+    for item in order.items:
+        rtf_lines.append(
+            rf"{_rtf_text(item.product.sku)} \tab {_rtf_text(item.product.name)} \tab {item.quantity} "
+            rf"\tab {item.unit_price:.2f} \tab {item.calculate_subtotal():.2f}\par"
+        )
+
+    rtf_lines.append(r"\par")
+    rtf_lines.append(rf"{{\b Units: {order.get_num_of_items()}    Total: {order.base_total:.2f} {_rtf_text(currency)}\par}}")
+    rtf_lines.append(r"}")
+
+    return "\n".join(rtf_lines).encode("ascii")
 
 
