@@ -1,7 +1,5 @@
 from pydantic import BaseModel, Field, ConfigDict, computed_field
 
-from server.constants import UserRole
-
 ### --------------------------------------------------###
 
 class ProductSummary(BaseModel):

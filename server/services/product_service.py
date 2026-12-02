@@ -1,4 +1,5 @@
 from datetime import datetime
+import logging
 
 from sqlalchemy.orm import Session
 from sqlalchemy import select
@@ -13,6 +14,8 @@ from server.schemas.stock_movement_schema import StockMovement
 from server.constants import StockMovementType
 
 ### --------------------------------------------------###
+
+logger = logging.getLogger("nexsale.products")
 
 def get_product_by_id(product_id: int, db: Session) -> Product | None:
     stmt = select(Product).where(Product.id == product_id)
@@ -76,7 +79,7 @@ def create_product(product_in: ProductCreate, db: Session) -> Product:
         raise HTTPException(
             status_code = status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail = "Something went wrong while creating product"
-        )
+        ) from e
 
 def insert_image(product_id: int, image: bytes, content_type: str | None, db: Session) -> Product:
     if not content_type or not content_type.startswith("image/"):
@@ -103,12 +106,12 @@ def insert_image(product_id: int, image: bytes, content_type: str | None, db: Se
         raise
 
     except Exception as e:
-        print(repr(e))
+        logger.exception("Could not save the image of product %s", product_id)
         db.rollback()
         raise HTTPException(
             status_code = status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail = "An error occurred"
-        )
+        ) from e
 
 def get_product_image(product_id: int, db: Session) -> bytes:
     try:
@@ -131,7 +134,7 @@ def get_product_image(product_id: int, db: Session) -> bytes:
         raise HTTPException(
             status_code = status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail = "An error occurred"
-        )
+        ) from e
 
 def update_product(product_id: int, product_in: ProductUpdate, db: Session) -> Product:
     try:

@@ -100,8 +100,5 @@ class OrderItem(Base):
     order: Mapped["Order"] = relationship("Order", back_populates = "items")
     product: Mapped["Product"] = relationship("Product", back_populates = "order_items")
 
-    def is_product(self, id: int) -> bool:
-        return id == self.product_id
-
     def calculate_subtotal(self) -> float:
         return round(self.unit_price * self.quantity,2)

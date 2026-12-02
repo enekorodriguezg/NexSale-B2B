@@ -5,7 +5,6 @@ from datetime import datetime, timezone, timedelta
 import string
 
 from .config import ACCESS_TOKEN_EXPIRE_MINUTES, SECRET_KEY, ALGORITHM
-from server.schemas.auth_schema import Token, TokenData
 
 ### --------------------------------------------------###
 

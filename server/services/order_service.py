@@ -3,7 +3,6 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
-from typing import Sequence
 
 from server.schemas.order_schema import OrderCreate, OrderUpdate
 from server.models import Order, Product, User, OrderItem
@@ -160,7 +159,7 @@ def delete_order(order_id: int, db: Session) -> None:
         raise HTTPException(
             status_code = status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail = "An error occurred"
-        )
+        ) from e
 
 def update_order(order_id: int, order_in: OrderUpdate, db: Session, current_user: User) -> Order:
     try:

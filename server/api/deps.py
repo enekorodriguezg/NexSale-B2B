@@ -14,7 +14,6 @@ from server.constants import UserRole
 ### --------------------------------------------------###
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl = "auth/login")
-db: Session = Depends(get_db)
 
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
     credentials_exception = HTTPException(
