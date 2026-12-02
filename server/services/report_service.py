@@ -48,9 +48,9 @@ def create_report(order_id: int, format: str, db: Session, current_user: User):
                 )
             
             if format == "pdf":
-                file_bytes = create_pdf_report(order = order)
+                file_bytes = _create_pdf_report(order = order)
             elif format == "rtf":
-                file_bytes = create_rtf_report(order = order)
+                file_bytes = _create_rtf_report(order = order)
             else:
                 raise HTTPException(
                     status_code = status.HTTP_400_BAD_REQUEST,
@@ -95,7 +95,7 @@ def _rtf_text(text: str) -> str:
     return "".join(result)
 
 
-def create_pdf_report(order: Order) -> bytearray:
+def _create_pdf_report(order: Order) -> bytearray:
     currency = app_settings.currency
     pdf = FPDF()
     pdf.add_page()
@@ -137,7 +137,7 @@ def create_pdf_report(order: Order) -> bytearray:
     return pdf.output()
 
 
-def create_rtf_report(order: Order) -> bytes:
+def _create_rtf_report(order: Order) -> bytes:
     currency = app_settings.currency
     rtf_lines = [
         r"{\rtf1\ansi\ansicpg1252\deff0{\fonttbl{\f0\fswiss Helvetica;}}",

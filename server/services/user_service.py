@@ -8,11 +8,11 @@ from server.core.security import generate_hashed_password
 
 ### --------------------------------------------------###
 
-def get_user_by_id(user_id: int, db: Session) -> User | None:
+def _get_user_by_id(user_id: int, db: Session) -> User | None:
     stmt = select(User).where(User.id == user_id)
     return db.execute(stmt).scalar_one_or_none()
 
-def get_user_by_username(username: str, db: Session) -> User | None:
+def _get_user_by_username(username: str, db: Session) -> User | None:
     stmt = select(User).where(User.username == username)
     return db.execute(stmt).scalar_one_or_none()
 
@@ -38,7 +38,7 @@ def get_all_users(order_by: str, sort_order: str, db: Session) -> list[User]:
 
 def create_user(user_in: UserCreate, db: Session) -> User:
     try:
-        if get_user_by_username(username = user_in.username, db = db) is not None:
+        if _get_user_by_username(username = user_in.username, db = db) is not None:
             raise HTTPException(
                 status_code = status.HTTP_400_BAD_REQUEST,
                 detail = f"User with username {user_in.username} already exists"
@@ -70,7 +70,7 @@ def create_user(user_in: UserCreate, db: Session) -> User:
 
 def delete_user(user_id: int, db: Session, current_user: User) -> None:
     try:
-        user = get_user_by_id(user_id = user_id, db = db)
+        user = _get_user_by_id(user_id = user_id, db = db)
         if not user:
             raise HTTPException(
                 status_code = status.HTTP_404_NOT_FOUND,
@@ -105,7 +105,7 @@ def delete_user(user_id: int, db: Session, current_user: User) -> None:
 
 def update_user(user_id: int, user_in: UserUpdate, db: Session, current_user: User) -> User:
     try:
-        user = get_user_by_id(user_id = user_id, db = db)
+        user = _get_user_by_id(user_id = user_id, db = db)
         if not user:
             raise HTTPException(
                 status_code = status.HTTP_404_NOT_FOUND,
@@ -113,7 +113,7 @@ def update_user(user_id: int, user_in: UserUpdate, db: Session, current_user: Us
             )
 
         if user_in.username is not None and user_in.username != user.username:
-            if get_user_by_username(username = user_in.username, db = db):
+            if _get_user_by_username(username = user_in.username, db = db):
                 raise HTTPException(
                     status_code = status.HTTP_400_BAD_REQUEST,
                     detail = f"User with username {user_in.username} already exists"

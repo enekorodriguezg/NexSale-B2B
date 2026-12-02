@@ -13,7 +13,7 @@ from server.services import stock_movement_service
 
 ### --------------------------------------------------###
 
-def get_order_by_id(order_id: int, db: Session) -> Order | None:
+def _get_order_by_id(order_id: int, db: Session) -> Order | None:
     stmt = select(Order).where(Order.id == order_id)
     return db.execute(stmt).scalar_one_or_none()
     
@@ -128,7 +128,7 @@ def get_orders(order_by: str, sort_order: str, customer: str | None, db: Session
 
 def delete_order(order_id: int, db: Session) -> None:
     try:
-        order = get_order_by_id(order_id = order_id, db = db)
+        order = _get_order_by_id(order_id = order_id, db = db)
         if not order:
             raise HTTPException(
                 status_code = status.HTTP_404_NOT_FOUND,
@@ -163,7 +163,7 @@ def delete_order(order_id: int, db: Session) -> None:
 
 def update_order(order_id: int, order_in: OrderUpdate, db: Session, current_user: User) -> Order:
     try:
-        order = get_order_by_id(order_id = order_id, db = db)
+        order = _get_order_by_id(order_id = order_id, db = db)
         if not order:
             raise HTTPException(
                 status_code = status.HTTP_404_NOT_FOUND,

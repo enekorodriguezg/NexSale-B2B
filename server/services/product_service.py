@@ -17,7 +17,7 @@ from server.constants import StockMovementType
 
 logger = logging.getLogger("nexsale.products")
 
-def get_product_by_id(product_id: int, db: Session) -> Product | None:
+def _get_product_by_id(product_id: int, db: Session) -> Product | None:
     stmt = select(Product).where(Product.id == product_id)
     return db.execute(stmt).scalar_one_or_none()
 
@@ -89,7 +89,7 @@ def insert_image(product_id: int, image: bytes, content_type: str | None, db: Se
         )
     
     try:
-        product = get_product_by_id(product_id = product_id, db = db)
+        product = _get_product_by_id(product_id = product_id, db = db)
         if not product:
             raise HTTPException(
                 status_code = status.HTTP_404_NOT_FOUND,
@@ -115,7 +115,7 @@ def insert_image(product_id: int, image: bytes, content_type: str | None, db: Se
 
 def get_product_image(product_id: int, db: Session) -> bytes:
     try:
-        product = get_product_by_id(product_id = product_id, db = db)
+        product = _get_product_by_id(product_id = product_id, db = db)
         if not product:
             raise HTTPException(
                 status_code = status.HTTP_404_NOT_FOUND,
@@ -138,7 +138,7 @@ def get_product_image(product_id: int, db: Session) -> bytes:
 
 def update_product(product_id: int, product_in: ProductUpdate, db: Session) -> Product:
     try:
-        product = get_product_by_id(product_id = product_id, db = db)
+        product = _get_product_by_id(product_id = product_id, db = db)
         if not product:
             raise HTTPException(
                 status_code = status.HTTP_404_NOT_FOUND,
@@ -178,7 +178,7 @@ def update_product(product_id: int, product_in: ProductUpdate, db: Session) -> P
 
 def delete_product(product_id: int, db: Session) -> None:
     try:
-        product = get_product_by_id(product_id = product_id, db = db)
+        product = _get_product_by_id(product_id = product_id, db = db)
         if not product:
             raise HTTPException(
                 status_code = status.HTTP_404_NOT_FOUND,
@@ -206,7 +206,7 @@ def delete_product(product_id: int, db: Session) -> None:
         ) from e
 
 def get_product_prices(product_id: int, currencies: str, db: Session) -> ProductPrices:
-    product = get_product_by_id(product_id = product_id, db = db)
+    product = _get_product_by_id(product_id = product_id, db = db)
     if not product:
         raise HTTPException(
             status_code = status.HTTP_404_NOT_FOUND,
@@ -237,7 +237,7 @@ def get_product_prices(product_id: int, currencies: str, db: Session) -> Product
     )
 
 def get_stock_movements(product_id: int, db: Session) -> list[StockMovement]:
-    if not get_product_by_id(product_id = product_id, db = db):
+    if not _get_product_by_id(product_id = product_id, db = db):
         raise HTTPException(
             status_code = status.HTTP_404_NOT_FOUND,
             detail = f"Product with ID {product_id} not found"
