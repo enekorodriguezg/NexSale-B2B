@@ -8,7 +8,10 @@ from pathlib import Path
 
 load_dotenv()
 
-SECRET_KEY: str = os.getenv("SECRET_KEY", "fallback_jwt_inseguro")
+SECRET_KEY: str = os.getenv("SECRET_KEY", "")
+if len(SECRET_KEY) < 32:
+    raise RuntimeError("SECRET_KEY must be set in the environment (at least 32 characters)")
+
 ALGORITHM: str = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 8 #8 hours sessions
 
