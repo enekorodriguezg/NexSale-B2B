@@ -15,7 +15,7 @@ import httpx
 
 ### --------------------------------------------------###
 
-BASE_URL = os.getenv("NEXSALE_URL", "https://localhost")
+BASE_URL = os.getenv("NEXSALE_URL", "http://localhost")
 USERNAME = os.getenv("NEXSALE_USER", "user_com")
 PASSWORD = os.getenv("NEXSALE_PASSWORD", "user_com")
 TIMEOUT_SECONDS = 20
