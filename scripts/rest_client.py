@@ -26,7 +26,7 @@ TIMEOUT_SECONDS = 20
 
 def _error_detail(response: httpx.Response) -> str:
     try:
-        detail = response.json().get("detail0", response.text)
+        detail = response.json().get("detail", response.text)
     except ValueError:
         return response.text or response.reason_phrase
 
@@ -62,7 +62,7 @@ def create_order(client: httpx.Client, tax_id: str, customer: str, item_args: li
     items = []
     for item in item_args:
         product_id, _, quantity = item.partition(":")
-        items.append({"product_id": int(product_id), "quantity": int(quantity) or 1})
+        items.append({"product_id": int(product_id), "quantity": int(quantity or 1)})
 
     response = client.post("/orders", json = {"customer_name": customer, "customer_tax_id": tax_id, "items": items})
     response.raise_for_status()
