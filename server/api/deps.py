@@ -66,7 +66,3 @@ all_roles = RoleChecker([UserRole.ADMIN, UserRole.COMMERCIAL, UserRole.WAREHOUSE
 admin_only = RoleChecker([UserRole.ADMIN])
 admin_or_commercial = RoleChecker([UserRole.ADMIN, UserRole.COMMERCIAL])
 admin_or_warehouse = RoleChecker([UserRole.ADMIN, UserRole.WAREHOUSE])
-             
-    
-
-

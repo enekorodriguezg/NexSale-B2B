@@ -1,7 +1,6 @@
 from fastapi import APIRouter, status, Depends
 
 from server.api.deps import all_roles, admin_or_warehouse
-from server.constants import UserRole
 from server.models import User
 from server.schemas.carrier_schema import CarrierResponse, CarrierCreate, CarrierUpdate
 from server.services import carrier_service
