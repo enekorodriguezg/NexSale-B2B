@@ -3,8 +3,7 @@ from fastapi import APIRouter, status, Depends, UploadFile, File, Form
 from server.schemas.security_schema import PublicKeyResponse, DecryptedMessage, EncryptedMessage, SignatureVerification
 from server.services import security_service
 from server.models import User
-from server.api.deps import RoleChecker, get_current_user
-from server.constants import UserRole
+from server.api.deps import admin_only, get_current_user
 
 ### --------------------------------------------------###
 
@@ -15,7 +14,7 @@ def get_public_key() -> PublicKeyResponse:
     return security_service.get_public_key()
 
 @router.post("/decrypt", response_model = DecryptedMessage, status_code = status.HTTP_200_OK)
-def decrypt_message(message: EncryptedMessage, current_user: User = Depends(RoleChecker([UserRole.ADMIN]))) -> DecryptedMessage:
+def decrypt_message(message: EncryptedMessage, current_user: User = Depends(admin_only)) -> DecryptedMessage:
     return security_service.decrypt_message(message = message)
 
 @router.post("/verify", response_model = SignatureVerification, status_code = status.HTTP_200_OK)
