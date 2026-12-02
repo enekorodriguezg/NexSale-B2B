@@ -36,9 +36,9 @@ class ProductResponse(ProductBase):
         return "IN_STOCK"
 
 class ProductUpdate(BaseModel):
-    sku: str = Field(min_length = 1, max_length = 50)
-    name: str = Field(min_length = 1, max_length = 50)
-    description: str = Field(default = "", max_length = 100)
-    category: str = Field(min_length = 1, max_length = 50)
+    sku: str | None = Field(default = None, min_length = 1, max_length = 50)
+    name: str | None = Field(default = None, min_length = 1, max_length = 50)
+    description: str | None = Field(default = None, max_length = 100)
+    category: str | None = Field(default = None, min_length = 1, max_length = 50)
     base_price: float | None = Field(default = None, ge = 0.0)
     stock: int | None = Field(default = None, ge = 0)
