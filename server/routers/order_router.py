@@ -5,7 +5,6 @@ from server.services import order_service, report_service
 from server.schemas.order_schema import OrderCreate, OrderResponse, OrderUpdate
 from server.database import get_db
 from server.models import Order, User
-from server.constants import UserRole
 from server.api.deps import admin_only, admin_or_commercial, all_roles
 
 ### --------------------------------------------------###

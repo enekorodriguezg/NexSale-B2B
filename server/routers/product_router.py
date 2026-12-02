@@ -6,7 +6,6 @@ from server.models import Product, User
 from server.services import product_service
 from server.schemas.product_schema import ProductCreate, ProductResponse, ProductUpdate
 from server.api.deps import all_roles, admin_or_warehouse
-from server.constants import UserRole
 from server.schemas.exchange_schema import ProductPrices
 from server.schemas.stock_movement_schema import StockMovement
 

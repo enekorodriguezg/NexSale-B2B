@@ -46,20 +46,22 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
 
 class RoleChecker:
 
-     allowed_roles: list[UserRole]
+    allowed_roles: list[UserRole]
 
-     def __init__(self, allowed_roles: list[UserRole]):
-         self.allowed_roles = allowed_roles
+    def __init__(self, allowed_roles: list[UserRole]):
+        self.allowed_roles = allowed_roles
 
-     def __call__(self, current_user: User = Depends(get_current_user)) -> User:
-         if current_user.role not in self.allowed_roles:
+    def __call__(self, current_user: User = Depends(get_current_user)) -> User:
+        if current_user.role not in self.allowed_roles:
             raise HTTPException(
                 status_code = status.HTTP_403_FORBIDDEN,
                 detail = "Operation not allowed"
             )
-         return current_user
-     
+        return current_user
 
+### --------------------------------------------------###
+
+#Reusable permission checks for the routers
 all_roles = RoleChecker([UserRole.ADMIN, UserRole.COMMERCIAL, UserRole.WAREHOUSE])
 admin_only = RoleChecker([UserRole.ADMIN])
 admin_or_commercial = RoleChecker([UserRole.ADMIN, UserRole.COMMERCIAL])
