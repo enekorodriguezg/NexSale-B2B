@@ -1,3 +1,13 @@
+"""Creates the RSA-2048 key pair used by the secure inbox (R24) and the invoice signatures (R26).
+
+The keys are saved in RSA_KEYS_DIR (default keys/): private_key.pem (permissions 600) and public_key.pem.
+The keys folder is not versioned. If the private key already exists, the script stops (exit code 1)
+instead of overwriting it, because new keys would invalidate the signatures already issued.
+
+Usage:
+    python scripts/generate_rsa_keys.py
+"""
+
 import os
 import sys
 
