@@ -2,8 +2,6 @@
 
 [English](README.md) · **Español**
 
-> 🚧 **Proyecto en desarrollo.** Usuarios, productos y pedidos tienen CRUD completo y las funciones de seguridad ya están implementadas; quedan algunos puntos pendientes (ver [Próximos pasos](#próximos-pasos)).
-
 Backend transaccional para la gestión de pedidos y ventas entre empresas (B2B). Es una API REST construida con **FastAPI** que gestiona usuarios con distintos roles, un catálogo de productos con control de stock, pedidos de clientes con flujo de estados y generación de facturas, todo desplegado con **Docker Compose** detrás de **Apache** como proxy inverso.
 
 Desarrollado para la asignatura *Advanced Programming Techniques* (Técnicas Avanzadas de Programación) de la Universidad de Ciencias Aplicadas de Zagreb (TVZ).
@@ -187,7 +185,7 @@ python scripts/stock_udp_client.py LAP-001
 | `POST` | `/orders` | admin, commercial |
 | `PUT` | `/orders/{id}` | admin, commercial (sus pedidos) |
 | `DELETE` | `/orders/{id}` | admin |
-| `GET` | `/orders/{id}/report?format=pdf\|rtf` | público (ver [Próximos pasos](#próximos-pasos)) |
+| `GET` | `/orders/{id}/report?format=pdf\|rtf` | todos (commercial: solo sus pedidos) |
 | `GET` / `POST` | `/suppliers?category=` | admin, warehouse |
 | `PUT` / `DELETE` | `/suppliers/{code}` | admin, warehouse |
 | `GET` | `/carriers` | todos |
@@ -202,14 +200,24 @@ python scripts/stock_udp_client.py LAP-001
 | `POST` | `/vat/batch?parallel=true\|false` | admin, commercial |
 | `GET` | `/health` | público |
 
-## Próximos pasos
+## Posibles mejoras
 
-- [x] Firma digital de las facturas (RSA-PSS) y endpoint de verificación
-- [ ] Exigir autenticación para descargar facturas
-- [ ] Fuente Unicode en las facturas (nombres de empresa con č, ć, š, ž, đ)
-- [ ] Tests automáticos
-- [ ] Migraciones de base de datos (Alembic)
+- Fuente Unicode en las facturas PDF
+- Tests automáticos
+- Migraciones de base de datos (Alembic)
 
 ## Autor
 
 **Eneko Rodríguez** · [GitHub](https://github.com/enekorodriguezg)
+
+## Declaración de uso de IA
+
+He utilizado **Claude** (Anthropic) como asistente de IA durante el desarrollo de este proyecto:
+
+- **Diseño y orientación:** planificación de las funcionalidades según los requisitos de la asignatura, diseño de la aplicación y explicación de los conceptos y tecnologías utilizados.
+- **Código:** propuestas de código paso a paso, que he revisado, adaptado, integrado y probado yo mismo, y revisión de mi código para encontrar errores.
+- **Refactorización:** limpieza y formato finales de los archivos de código (en parte con Claude Code).
+- **Documentación:** estos README.
+- **Frontend web** (`frontend/`): generado con IA. No lo presento como trabajo propio para ninguna de las funcionalidades de la asignatura.
+
+He integrado y probado cada funcionalidad personalmente y sé explicar su código.
