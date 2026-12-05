@@ -35,3 +35,11 @@ class VatBatchResult(BaseModel):
     workers: int
     elapsed_seconds: float
     results: list[VatBatchItem]
+
+class VatStats(BaseModel):
+    vies_requests: int
+    cache_hits: int
+    cached_numbers: int
+    active_requests: int
+    max_active_requests: int
+    max_concurrent_allowed: int

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, status, Depends, Path
 
-from server.schemas.vat_schema import VatCheckResult, VatBatchResult, VatBatchRequest
+from server.schemas.vat_schema import VatCheckResult, VatBatchResult, VatBatchRequest, VatStats
 from server.models import User
 from server.api.deps import admin_or_commercial
 from server.services import vat_service
@@ -23,3 +23,7 @@ def check_vat_batch(request: VatBatchRequest,
     current_user: User = Depends(admin_or_commercial)
 ):
     return vat_service.check_vat_batch(vat_numbers = request.vat_numbers, parallel = parallel)
+
+@router.get("/stats", response_model = VatStats, status_code = status.HTTP_200_OK)
+def get_vat_stats(current_user: User = Depends(admin_or_commercial)):
+    return vat_service.get_stats()
