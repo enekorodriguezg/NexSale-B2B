@@ -52,7 +52,7 @@ def _query_vies(country_code: str, vat_number: str) -> VatCheckResult:
             _stats["max_active_requests"] = max(_stats["max_active_requests"], _stats["active_requests"])
 
         try:
-            response = _get_client().service.checkVat(country_code = country_code, vat_number = vat_number)
+            response = _get_client().service.checkVat(countryCode = country_code, vatNumber = vat_number)
 
         except Fault as e:
             if e.message == "INVALID_INPUT":
@@ -87,39 +87,6 @@ def _query_vies(country_code: str, vat_number: str) -> VatCheckResult:
 
 ### --------------------------------------------------###
 
-def check_vat(country_code: str, vat_number: str) -> VatCheckResult:
-    try:
-        client = _get_client()
-        response = client.service.checkVat(countryCode = country_code, vatNumber = vat_number)
-
-    except Fault as e:
-        if e.message == "INVALID_INPUT":
-            raise HTTPException(
-                status_code = status.HTTP_400_BAD_REQUEST,
-                detail = f"VIES rejected the VAT number format: {country_code}{vat_number}"
-            ) from e
-
-        raise HTTPException(
-            status_code = status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail = f"The VAT validation service is not available right now ({e.message})"
-        ) from e
-
-    except (RequestException, TransportError) as e:
-        raise HTTPException(
-            status_code = status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail = "The VAT validation service is not available right now"
-        ) from e
-
-
-    return VatCheckResult(
-        country_code = response.countryCode,
-        vat_number = response.vatNumber,
-        valid = response.valid,
-        name = _clean(response.name),
-        address = _clean(response.address),
-        request_date = response.requestDate
-    )
-
 def check_vat_batch(vat_numbers: list[str], parallel: bool) -> VatBatchResult:
     start = time.perf_counter()
 
@@ -137,7 +104,7 @@ def check_vat_batch(vat_numbers: list[str], parallel: bool) -> VatBatchResult:
         results = items
     )
 
-def chech_vat(country_code: str, vat_number: str) -> VatCheckResult:
+def check_vat(country_code: str, vat_number: str) -> VatCheckResult:
     return _query_vies(country_code = country_code, vat_number = vat_number)
 
 
