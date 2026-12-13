@@ -4,6 +4,7 @@ Usage (from inside the API container, talking to Apache):
     docker compose exec -e NEXSALE_URL=http://apache nexsale_api python scripts/rest_client.py products
     docker compose exec -e NEXSALE_URL=http://apache nexsale_api python scripts/rest_client.py orders
     docker compose exec -e NEXSALE_URL=http://apache nexsale_api python scripts/rest_client.py order <oib> "<customer>" <product_id>:<quantity> ...
+    docker compose exec -e NEXSALE_URL=http://apache nexsale_api python scripts/rest_client.py compare <vat> <vat> <vat> ...
 
 User: NEXSALE_USER / NEXSALE_PASSWORD (default user_com / user_com).
 """
@@ -18,7 +19,7 @@ import httpx
 BASE_URL = os.getenv("NEXSALE_URL", "http://localhost")
 USERNAME = os.getenv("NEXSALE_USER", "user_com")
 PASSWORD = os.getenv("NEXSALE_PASSWORD", "user_com")
-TIMEOUT_SECONDS = 20
+TIMEOUT_SECONDS = 60
 
 ### --------------------------------------------------###
 
@@ -65,8 +66,20 @@ def create_order(client: httpx.Client, tax_id: str, customer: str, item_args: li
     order = response.json()
     print(f"Order #{order['id']} created for {order['customer_name']}: {order['order_price']:.2f}")
 
+def compare_vat(client: httpx.Client, vat_numbers: list[str]) -> None:
+    times = {}
+    for parallel in (True, False):
+        response = client.post("/vat/batch", params = {"parallel": parallel, "use_cache": False}, json = {"vat_numbers": vat_numbers})
+        response.raise_for_status()
+        result = response.json()
+        times[result["mode"]] = result["elapsed_seconds"]
+        print(f"{result['mode']:<11} {result['workers']} thread(s)  {result['elapsed_seconds']:>6.2f} s")
+
+    print(f"The thread pool was {times['sequential'] / times['parallel']:.1f}x faster ({len(vat_numbers)} VAT numbers)")
+
+
 def main() -> int:
-    if len(sys.argv) < 2 or sys.argv[1] not in ("products", "orders", "order") or (sys.argv[1] == "order" and len(sys.argv) < 5):
+    if len(sys.argv) < 2 or sys.argv[1] not in ("products", "orders", "order", "compare") or (sys.argv[1] in ("order", "compare") and len(sys.argv) < 5):
         print(__doc__)
         return 2
 
@@ -77,6 +90,8 @@ def main() -> int:
                 list_products(client = client)
             elif sys.argv[1] == "orders":
                 list_orders(client = client)
+            elif sys.argv[1] == "compare":
+                compare_vat(client = client, vat_numbers = sys.argv[2:])
             else:
                 create_order(client = client, tax_id = sys.argv[2], customer = sys.argv[3], item_args = sys.argv[4:])
 
