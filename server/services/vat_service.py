@@ -1,4 +1,4 @@
-from functools import lru_cache
+from functools import lru_cache, partial
 import time
 from concurrent.futures import ThreadPoolExecutor
 import threading
@@ -18,10 +18,12 @@ CONNECTION_TIMEOUT_SECONDS = 5
 OPERATION_TIMEOUT_SECONDS = 5
 MAX_WORKERS = 5
 MAX_CONCURRENT_VIES_REQUESTS = 3
+CACHE_TTL_SECONDS = 3600
 
 _vies_semaphore = threading.BoundedSemaphore(MAX_CONCURRENT_VIES_REQUESTS)
-
 _lock = threading.Lock()
+_cache: dict[str, tuple[float, VatCheckResult]] = {}
+_number_locks: dict[str, threading.Lock] = {}
 _stats = {"vies_requests": 0, "cache_hits": 0, "active_requests": 0, "max_active_requests": 0}
 
 ### --------------------------------------------------###
@@ -36,9 +38,9 @@ def _clean(value: str | None) -> str | None:
         return None
     return value.strip()
 
-def _check_one(vat: str) -> VatBatchItem:
+def _check_one(vat: str, use_cache: bool) -> VatBatchItem:
     try:
-        result = check_vat(country_code = vat[:2], vat_number = vat[2:])
+        result = check_vat(country_code = vat[:2], vat_number = vat[2:], use_cache = use_cache)
         return VatBatchItem(vat = vat, result = result)
 
     except HTTPException as e:
@@ -85,16 +87,25 @@ def _query_vies(country_code: str, vat_number: str) -> VatCheckResult:
         request_date = response.requestDate
     )
 
+def _get_cached(key: str) -> VatCheckResult | None:
+    with _lock:
+        entry = _cache.get(key)
+        if entry is None or time.monotonic() - entry[0] > CACHE_TTL_SECONDS:
+            return None
+        _stats["cache_hits"] += 1
+        return entry[1]
+
 ### --------------------------------------------------###
 
-def check_vat_batch(vat_numbers: list[str], parallel: bool) -> VatBatchResult:
+def check_vat_batch(vat_numbers: list[str], parallel: bool, use_cache: bool = True) -> VatBatchResult:
+    check = partial(_check_one, use_cache = use_cache)
     start = time.perf_counter()
 
     if parallel:
         with ThreadPoolExecutor(max_workers = MAX_WORKERS) as executor:
-            items = list(executor.map(_check_one, vat_numbers))
+            items = list(executor.map(check, vat_numbers))
     else:
-        items = [_check_one(vat) for vat in vat_numbers]
+        items = [check(vat) for vat in vat_numbers]
 
     elapsed = time.perf_counter() - start
     return VatBatchResult(
@@ -104,8 +115,28 @@ def check_vat_batch(vat_numbers: list[str], parallel: bool) -> VatBatchResult:
         results = items
     )
 
-def check_vat(country_code: str, vat_number: str) -> VatCheckResult:
-    return _query_vies(country_code = country_code, vat_number = vat_number)
+def check_vat(country_code: str, vat_number: str, use_cache: bool = True) -> VatCheckResult:
+    if not use_cache:
+        return _query_vies(country_code = country_code, vat_number = vat_number)
+
+    key = f"{country_code}{vat_number}"
+    cached = _get_cached(key)
+    if cached:
+        return cached
+
+    with _lock:
+        number_lock = _number_locks.setdefault(key, threading.Lock())
+
+    with number_lock:
+        cached = _get_cached(key)
+        if cached:
+            return cached
+
+        result = _query_vies(country_code = country_code, vat_number = vat_number)
+        with _lock:
+            _cache[key] = (time.monotonic(), result)
+        return result
+
 
 
 def get_stats() -> VatStats:
@@ -113,7 +144,7 @@ def get_stats() -> VatStats:
         return VatStats(
             vies_requests = _stats["vies_requests"],
             cache_hits = _stats["cache_hits"],
-            cached_numbers = 0,
+            cached_numbers = len(_cache),
             active_requests = _stats["active_requests"],
             max_active_requests = _stats["max_active_requests"],
             max_concurrent_allowed = MAX_CONCURRENT_VIES_REQUESTS
