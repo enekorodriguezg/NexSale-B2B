@@ -1,8 +1,8 @@
 """R24 demo client: encrypts a message with the NexSale public key (RSA-OAEP)
 and sends it to the server, which is the only one able to decrypt it.
 
-Usage (from inside the API container, talking to Apache):
-    docker compose exec -e NEXSALE_URL=http://apache nexsale_api python scripts/send_secure_message.py "HR1210010051863000160"
+Usage (from the project folder, with the .venv activated; it connects to Apache):
+    python scripts/send_secure_message.py "HR1210010051863000160"
 """
 
 import os

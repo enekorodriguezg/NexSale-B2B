@@ -1,10 +1,10 @@
 """R21 REST client: a separate command-line application that uses the NexSale REST API through Apache.
 
-Usage (from inside the API container, talking to Apache):
-    docker compose exec -e NEXSALE_URL=http://apache nexsale_api python scripts/rest_client.py products
-    docker compose exec -e NEXSALE_URL=http://apache nexsale_api python scripts/rest_client.py orders
-    docker compose exec -e NEXSALE_URL=http://apache nexsale_api python scripts/rest_client.py order <oib> "<customer>" <product_id>:<quantity> ...
-    docker compose exec -e NEXSALE_URL=http://apache nexsale_api python scripts/rest_client.py compare <vat> <vat> <vat> ...
+Usage (from the project folder, with the .venv activated; it connects to Apache):
+    python scripts/rest_client.py products
+    python scripts/rest_client.py orders
+    python scripts/rest_client.py order <oib> "<customer>" <product_id>:<quantity> ...
+    python scripts/rest_client.py compare <vat> <vat> <vat> ...
 
 User: NEXSALE_USER / NEXSALE_PASSWORD (default user_com / user_com).
 """
