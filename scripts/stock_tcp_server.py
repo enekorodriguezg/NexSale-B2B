@@ -5,8 +5,8 @@ Protocol (one text line per request, UTF-8):
     LOG          ->  "OK <size>" + <size> bytes  stream: the binary stock movements file (R6)
     On error     ->  "ERR <message>"
 
-Run:
-    python scripts/stock_tcp_server.py
+Run (from the project folder, with MySQL running in Docker):
+    MYSQL_HOST=127.0.0.1 ./dist/nexsale-tcp-server
 """
 
 import os
@@ -14,6 +14,7 @@ import logging
 import socketserver
 
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 
 from server.database import SessionLocal
 from server.models import Product
@@ -51,8 +52,13 @@ class WarehouseRequestHandler(socketserver.StreamRequestHandler):
         self.wfile.write(f"{text}\n".encode("utf-8"))
 
     def _send_stock(self, sku: str) -> None:
-        with SessionLocal() as db:
-            product = db.execute(select(Product).where(Product.sku == sku)).scalar_one_or_none()
+        try:
+            with SessionLocal() as db:
+                product = db.execute(select(Product).where(Product.sku == sku)).scalar_one_or_none()
+
+        except SQLAlchemyError:
+            logger.exception(f"Database error while reading the stock of {sku}")
+            self._send_line("ERR The database is not available")
 
         if product is None:
             self._send_line(f"ERR Product with sku {sku} not found")

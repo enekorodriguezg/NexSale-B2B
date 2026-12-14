@@ -12,6 +12,7 @@ import logging
 import socketserver
 
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 
 from server.database import SessionLocal
 from server.models import Product
@@ -28,8 +29,12 @@ logger = logging.getLogger("nexsale.udp")
 ### --------------------------------------------------###
 
 def _stock_answer(sku: str) -> str:
-    with SessionLocal() as db:
-        product = db.execute(select(Product).where(Product.sku == sku)).scalar_one_or_none()
+    try:
+        with SessionLocal() as db:
+            product = db.execute(select(Product).where(Product.sku == sku)).scalar_one_or_none()
+    except SQLAlchemyError:
+        logger.exception(f"Database error while reading the stock of {sku}")
+        return "ERR The database is not available"
 
     if product is None:
         return f"ERR Product with sku {sku} not found"
