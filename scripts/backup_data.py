@@ -1,6 +1,8 @@
 """Process B (R14): creates a compressed backup of the application data files.
 
-It is started by the API (process A) through POST /backups, but it can also be run by hand:
+It is a standalone program: it is built as the executable "nexsale-backup" and started by the
+maintenance program (process A, scripts/maintenance.py), which reads its exit code.
+It can also be run by hand:
     python scripts/backup_data.py
 
 Exit codes:
@@ -10,11 +12,11 @@ Exit codes:
     1 -> unexpected error (Python exits with 1 on an uncaught exception)
 """
 
+import os
 import sys
 from datetime import datetime
 import tarfile
-
-from server.core.config import SUPPLIERS_JSON_FILE, CARRIERS_XML_FILE, SETTINGS_FILE, BACKUPS_DIR
+from pathlib import Path
 
 ### --------------------------------------------------###
 
@@ -22,7 +24,11 @@ EXIT_OK = 0
 EXIT_NOTHING_TO_BACKUP = 3
 EXIT_WRITE_ERROR = 4
 
-FILES_TO_BACKUP = [SUPPLIERS_JSON_FILE, CARRIERS_XML_FILE, SETTINGS_FILE]
+DATA_DIR = Path(os.getenv("DATA_DIR", "data"))
+BACKUPS_DIR = Path(os.getenv("BACKUPS_DIR", "backups"))
+SETTINGS_FILE = Path(os.getenv("SETTINGS_FILE_PATH", "config/settings.ini"))
+
+FILES_TO_BACKUP = [DATA_DIR / "suppliers.json", DATA_DIR / "carriers.xml", SETTINGS_FILE]
 
 ### --------------------------------------------------###
 
