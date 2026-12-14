@@ -3,8 +3,8 @@
 Protocol (one datagram per request and per answer, UTF-8):
     STOCK <sku>  ->  "OK <stock>"  or  "ERR <message>"
 
-Run:
-    python scripts/stock_udp_server.py
+Run (from the project folder, with MySQL running in Docker):
+    MYSQL_HOST=127.0.0.1 ./dist/nexsale-udp-server
 """
 
 import os
