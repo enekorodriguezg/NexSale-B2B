@@ -30,7 +30,7 @@ def _backup_command() -> list[str]:
     if getattr(sys, "frozen", False):
         return [str(Path(sys.executable).parent / "nexsale-backup")]
 
-    return [str(Path(sys.executable).parent / "backup_data.py")]
+    return [sys.executable, str(Path(__file__).parent / "backup_data.py")]
 
 ### --------------------------------------------------###
 
